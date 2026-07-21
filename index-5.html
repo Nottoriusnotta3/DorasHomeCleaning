@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dora's Home Cleaning LLC — ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+/* ==========================================================================
+   1. VARIABLES — sistema de tokens de diseño
+   Paleta derivada del logo de Dora's Home Cleaning LLC: óvalo verde bosque,
+   techo/hoja en degradado verde lima, casa blanca, marcos gris carbón y
+   vidrio azul claro. El dorado de la versión anterior se sustituye por el
+   verde lima de la hoja como acento de énfasis (comisiones, cheques, etc).
+   ========================================================================== */
+:root {
+  --color-bg: #F5F8F4; --color-surface: #FFFFFF; --color-surface-alt: #EBF3E7; --color-border: #DAE6D3;
+  --color-text: #17241A; --color-text-muted: #5C6B5F; --color-text-inverse: #F3F8F1;
+  --color-primary: #163C24; --color-primary-strong: #0D2617; --color-primary-light: #4CAE3C; --color-primary-soft: #E1F0DA;
+  --color-gold: #7CB342; --color-gold-strong: #558B2F; --color-gold-soft: #EAF3DC;
+  --color-success: #3F8A5D; --color-success-soft: #DFF0E4;
+  --color-warning: #B5792B; --color-warning-soft: #F6E9D6;
+  --color-danger: #9C3B34; --color-danger-soft: #F5DEDC;
+  --color-info: #2E86AB; --color-info-soft: #DCEEF5;
+  --color-plum: #6B4B8A; --color-plum-soft: #EAE1F2;
+  --font-display: 'Baloo 2','Segoe UI',sans-serif; --font-body:'Inter','Segoe UI',sans-serif; --font-mono:'JetBrains Mono','Consolas',monospace;
+  --fs-xs:.75rem; --fs-sm:.8125rem; --fs-base:.9375rem; --fs-md:1.0625rem; --fs-lg:1.25rem; --fs-xl:1.6rem; --fs-xxl:2.1rem;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:48px;
+  --radius-sm:8px; --radius-md:14px; --radius-lg:20px; --radius-pill:999px;
+  --shadow-sm:0 1px 2px rgba(20,30,25,.06); --shadow-md:0 6px 20px rgba(20,30,25,.08); --shadow-lg:0 16px 40px rgba(20,30,25,.12);
+  --transition-fast:140ms ease; --transition-base:220ms cubic-bezier(.4,0,.2,1);
+  --sidebar-width:232px; --topbar-height:68px; --bottomnav-height:64px;
+}
+/* ==========================================================================
+   2. BASE
+   ========================================================================== */
+*,*::before,*::after{box-sizing:border-box;}
+html,body{height:100%;}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);font-size:var(--fs-base);line-height:1.5;-webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;line-height:1.2;margin:0 0 var(--space-2);letter-spacing:-.01em;}
+h1{font-size:var(--fs-xxl);} h2{font-size:var(--fs-xl);} h3{font-size:var(--fs-lg);}
+p{margin:0 0 var(--space-3);color:var(--color-text-muted);}
+a{color:var(--color-primary-light);text-decoration:none;}
+ul,ol{margin:0;padding:0;list-style:none;}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;}
+button{cursor:pointer;}
+svg{display:block;}
+.cifra{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+:focus-visible{outline:2px solid var(--color-gold);outline-offset:2px;border-radius:var(--radius-sm);}
+::-webkit-scrollbar{width:8px;height:8px;} ::-webkit-scrollbar-thumb{background:var(--color-border);border-radius:var(--radius-pill);} ::-webkit-scrollbar-track{background:transparent;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;}}
+/* ==========================================================================
+   3. LAYOUT
+   ========================================================================== */
+.app-shell{display:grid;grid-template-columns:var(--sidebar-width) 1fr;min-height:100vh;}
+.sidebar{background:var(--color-primary);color:var(--color-text-inverse);padding:var(--space-5) var(--space-3);display:flex;flex-direction:column;gap:var(--space-5);position:sticky;top:0;height:100vh;}
+.sidebar__marca{display:flex;align-items:center;gap:var(--space-3);padding:0 var(--space-3);}
+.sidebar__marca-icono{width:34px;height:34px;border-radius:var(--radius-sm);background:var(--color-gold);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sidebar__marca-icono svg{width:18px;height:18px;stroke:var(--color-primary-strong);}
+.sidebar__marca-texto{font-family:var(--font-display);font-weight:700;font-size:var(--fs-md);line-height:1.1;}
+.sidebar__marca-texto small{display:block;font-family:var(--font-body);font-weight:400;font-size:var(--fs-xs);color:rgba(243,246,244,.6);margin-top:2px;}
+.sidebar__nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:var(--space-3);padding:9px var(--space-3);border-radius:var(--radius-sm);color:rgba(243,246,244,.72);font-size:var(--fs-sm);font-weight:500;border-left:3px solid transparent;transition:background var(--transition-fast),color var(--transition-fast);}
+.nav-item svg{width:18px;height:18px;stroke:currentColor;flex-shrink:0;}
+.nav-item:hover{background:rgba(255,255,255,.06);color:var(--color-text-inverse);}
+.nav-item.activo{background:rgba(255,255,255,.09);color:var(--color-text-inverse);border-left-color:var(--color-gold);}
+.sidebar__pie{padding:var(--space-3);font-size:var(--fs-xs);color:rgba(243,246,244,.45);}
+.main{min-width:0;display:flex;flex-direction:column;}
+.topbar{height:var(--topbar-height);display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-6);border-bottom:1px solid var(--color-border);background:var(--color-surface);position:sticky;top:0;z-index:5;}
+.topbar__titulo{margin:0;font-size:var(--fs-lg);}
+.topbar__fecha{font-size:var(--fs-xs);color:var(--color-text-muted);}
+.contenido{padding:var(--space-6);flex:1;}
+.bottomnav{display:none;}
+@media (max-width:1120px){:root{--sidebar-width:84px;} .sidebar__marca-texto,.nav-item__label{display:none;} .sidebar__marca{justify-content:center;padding:0;} .nav-item{justify-content:center;padding:12px;} .sidebar__pie{display:none;}}
+@media (max-width:720px){
+  .app-shell{grid-template-columns:1fr;} .sidebar{display:none;}
+  .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;height:var(--bottomnav-height);background:var(--color-primary);z-index:10;box-shadow:0 -6px 20px rgba(0,0,0,.15);}
+  .bottomnav__scroll{display:flex;overflow-x:auto;width:100%;scrollbar-width:none;}
+  .bottomnav__scroll::-webkit-scrollbar{display:none;}
+  .bottomnav .nav-item{flex-direction:column;gap:4px;border-left:none;border-top:3px solid transparent;border-radius:0;padding:8px 14px;min-width:64px;}
+  .bottomnav .nav-item.activo{border-top-color:var(--color-gold);}
+  .bottomnav .nav-item__label{display:block!important;font-size:9.5px;}
+  .contenido{padding:var(--space-4);padding-bottom:calc(var(--bottomnav-height) + var(--space-4));}
+  .topbar{padding:0 var(--space-4);}
+}
+/* ==========================================================================
+   4. COMPONENTES
+   ========================================================================== */
+.tarjeta{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-5);box-shadow:var(--shadow-sm);}
+.tarjeta__cabecera{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-4);flex-wrap:wrap;}
+.tarjeta__titulo{font-size:var(--fs-sm);color:var(--color-text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+.seccion{margin-bottom:var(--space-6);}
+.seccion__cabecera{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-4);flex-wrap:wrap;}
+
+.btn{display:inline-flex;align-items:center;gap:var(--space-2);padding:10px 18px;border-radius:var(--radius-sm);border:1px solid transparent;font-weight:600;font-size:var(--fs-sm);transition:transform var(--transition-fast),background var(--transition-fast);white-space:nowrap;}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--color-primary-light);color:#fff;} .btn-primary:hover{background:var(--color-primary-strong);}
+.btn-dorado{background:var(--color-gold);color:var(--color-primary-strong);} .btn-dorado:hover{background:var(--color-gold-strong);}
+.btn-secundario{background:var(--color-surface);border-color:var(--color-border);color:var(--color-text);} .btn-secundario:hover{background:var(--color-surface-alt);}
+.btn-fantasma{background:transparent;color:var(--color-text-muted);padding:8px 10px;} .btn-fantasma:hover{background:var(--color-surface-alt);color:var(--color-text);}
+.btn-peligro{background:var(--color-danger-soft);color:var(--color-danger);} .btn-peligro:hover{background:var(--color-danger);color:#fff;}
+.btn-sm{padding:6px 12px;font-size:var(--fs-xs);}
+.btn svg{width:16px;height:16px;stroke:currentColor;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--radius-pill);font-size:var(--fs-xs);font-weight:600;white-space:nowrap;}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+.badge--exito{background:var(--color-success-soft);color:var(--color-success);}
+.badge--pendiente{background:var(--color-warning-soft);color:var(--color-warning);}
+.badge--peligro{background:var(--color-danger-soft);color:var(--color-danger);}
+.badge--info{background:var(--color-info-soft);color:var(--color-info);}
+.badge--dorado{background:var(--color-gold-soft);color:var(--color-gold-strong);}
+.badge--gris{background:var(--color-surface-alt);color:var(--color-text-muted);}
+.badge--plum{background:var(--color-plum-soft);color:var(--color-plum);}
+
+.tabla-wrap{overflow-x:auto;border:1px solid var(--color-border);border-radius:var(--radius-md);}
+.tabla{width:100%;border-collapse:collapse;font-size:var(--fs-sm);}
+.tabla th{text-align:left;padding:var(--space-3) var(--space-4);background:var(--color-surface-alt);color:var(--color-text-muted);font-weight:600;font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
+.tabla td{padding:var(--space-3) var(--space-4);border-top:1px solid var(--color-border);vertical-align:middle;}
+.tabla tbody tr:hover{background:var(--color-surface-alt);}
+.tabla__acciones{display:flex;gap:6px;justify-content:flex-end;}
+.tabla__vacio{padding:var(--space-6);text-align:center;color:var(--color-text-muted);}
+.tabla__link{font-weight:600;color:var(--color-text);cursor:pointer;}
+.tabla__link:hover{color:var(--color-primary-light);}
+
+.barra-filtros{display:flex;gap:var(--space-3);flex-wrap:wrap;align-items:center;}
+.barra-filtros select,.barra-filtros input{padding:9px 12px;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface);}
+
+.campo{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--space-4);}
+.campo label{font-size:var(--fs-xs);font-weight:600;color:var(--color-text-muted);}
+.campo input,.campo select,.campo textarea{padding:10px 12px;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface);width:100%;}
+.campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--color-primary-light);}
+.campo-fila{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);}
+.campo-fila3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--space-3);}
+.hint{font-size:var(--fs-xs);color:var(--color-text-muted);margin-top:-4px;}
+.hint--error{color:var(--color-danger);font-weight:600;}
+.hint--ok{color:var(--color-success);font-weight:600;}
+
+.buscador{position:relative;flex:1;min-width:200px;}
+.buscador svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--color-text-muted);}
+.buscador input{padding-left:36px;width:100%;}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(15,25,20,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:var(--space-4);animation:fadeIn var(--transition-base);overflow-y:auto;}
+.modal{background:var(--color-surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;padding:var(--space-5);animation:subir var(--transition-base);margin:auto;}
+.modal--ancho{max-width:820px;}
+.modal__cabecera{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);}
+.modal__cerrar{background:var(--color-surface-alt);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.modal__cerrar svg{width:15px;height:15px;}
+.modal__pie{display:flex;justify-content:flex-end;gap:var(--space-3);margin-top:var(--space-5);padding-top:var(--space-4);border-top:1px solid var(--color-border);flex-wrap:wrap;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes subir{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+.toast-contenedor{position:fixed;bottom:var(--space-5);right:var(--space-5);z-index:200;display:flex;flex-direction:column;gap:var(--space-2);}
+.toast{background:var(--color-primary-strong);color:var(--color-text-inverse);padding:12px 18px;border-radius:var(--radius-sm);box-shadow:var(--shadow-md);font-size:var(--fs-sm);animation:subir var(--transition-base);}
+.toast--exito{background:var(--color-success);} .toast--error{background:var(--color-danger);}
+
+.chip-lista{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--space-3);}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:var(--radius-pill);font-size:var(--fs-sm);}
+.chip button{background:var(--color-border);border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;}
+.chip button svg{width:10px;height:10px;}
+.chip-agregar{display:flex;gap:8px;}
+.chip-agregar input{flex:1;}
+
+.tabs{display:flex;gap:var(--space-2);border-bottom:1px solid var(--color-border);margin-bottom:var(--space-4);flex-wrap:wrap;}
+.tab{padding:10px 4px;font-size:var(--fs-sm);font-weight:600;color:var(--color-text-muted);border-bottom:2px solid transparent;margin-right:var(--space-4);}
+.tab.activo{color:var(--color-primary-light);border-color:var(--color-primary-light);}
+.pestana-panel{display:none;} .pestana-panel.activo{display:block;}
+
+.ficha-datos{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-bottom:var(--space-4);}
+.ficha-dato span{display:block;font-size:var(--fs-xs);color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.03em;}
+.ficha-dato strong{font-size:var(--fs-base);}
+.ficha-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3);margin-bottom:var(--space-4);}
+.ficha-stat{background:var(--color-surface-alt);border-radius:var(--radius-sm);padding:var(--space-3);text-align:center;}
+.ficha-stat span{display:block;font-size:var(--fs-xs);color:var(--color-text-muted);}
+.ficha-stat strong{font-family:var(--font-mono);font-size:var(--fs-md);}
+
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-4);}
+.kanban-col__titulo{font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.04em;color:var(--color-text-muted);font-weight:700;margin-bottom:var(--space-3);display:flex;justify-content:space-between;}
+.kanban-tarjeta{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:var(--space-3);margin-bottom:var(--space-2);box-shadow:var(--shadow-sm);}
+.kanban-tarjeta__cliente{font-weight:600;font-size:var(--fs-sm);margin-bottom:4px;}
+.kanban-tarjeta__monto{font-family:var(--font-mono);font-weight:700;margin-bottom:8px;}
+
+.calendario{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.calendario__enc{font-size:var(--fs-xs);color:var(--color-text-muted);font-weight:700;text-transform:uppercase;text-align:center;padding-bottom:6px;}
+.calendario__dia{min-height:96px;border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:8px;background:var(--color-surface);cursor:pointer;transition:background var(--transition-fast);}
+.calendario__dia:hover{background:var(--color-surface-alt);}
+.calendario__dia--fuera{opacity:.35;}
+.calendario__dia--hoy{border-color:var(--color-gold);box-shadow:0 0 0 1px var(--color-gold) inset;}
+.calendario__num{font-size:var(--fs-sm);font-weight:700;}
+.calendario__resumen{margin-top:6px;font-size:var(--fs-xs);}
+.calendario__monto{color:var(--color-gold-strong);font-family:var(--font-mono);display:block;}
+.calendario__nav{display:flex;align-items:center;gap:var(--space-3);}
+
+.grafico-caja{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:var(--space-3);height:280px;}
+
+/* ---- Filas dinámicas de reparto (empleadas / propina personalizada) ---- */
+.reparto{border:1px solid var(--color-border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:var(--space-2);}
+.reparto__fila{display:grid;grid-template-columns:1fr 100px 110px 32px;gap:var(--space-2);align-items:center;padding:8px 10px;border-bottom:1px solid var(--color-border);background:var(--color-surface);}
+.reparto__fila:last-child{border-bottom:none;}
+.reparto__fila select,.reparto__fila input{padding:7px 8px;border:1px solid var(--color-border);border-radius:6px;width:100%;}
+.reparto__monto{font-family:var(--font-mono);font-weight:600;text-align:right;padding-right:4px;}
+.reparto__quitar{background:var(--color-danger-soft);color:var(--color-danger);border-radius:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;}
+.reparto__quitar svg{width:13px;height:13px;}
+.reparto__resumen{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--color-surface-alt);font-size:var(--fs-sm);font-weight:600;}
+
+.propina-caja{border:1px dashed var(--color-border);border-radius:var(--radius-md);padding:var(--space-4);background:var(--color-surface-alt);margin-bottom:var(--space-4);}
+.propina-radios{display:flex;gap:var(--space-4);margin-bottom:var(--space-3);}
+.propina-radios label{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);}
+.propina-radios input{width:auto;}
+
+@media (max-width:900px){
+  .ritmo-semanal{grid-template-columns:repeat(7,minmax(64px,1fr));overflow-x:auto;}
+  .dashboard-fila,.reporte-grid,.kanban,.campo-fila,.campo-fila3,.ficha-datos,.ficha-stats{grid-template-columns:1fr;}
+  .kanban{grid-template-columns:repeat(2,1fr);}
+  .reparto__fila{grid-template-columns:1fr 70px 90px 28px;}
+}
+/* ==========================================================================
+   5. DASHBOARD
+   ========================================================================== */
+.aviso-preview{display:flex;align-items:center;gap:var(--space-3);background:var(--color-info-soft);border:1px solid var(--color-info);color:var(--color-info);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);font-size:var(--fs-sm);font-weight:600;margin-bottom:var(--space-5);}
+.aviso-preview svg{width:18px;height:18px;stroke:currentColor;flex-shrink:0;}
+
+.ritmo-semanal{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--space-2);margin-bottom:var(--space-6);}
+.ritmo-dia{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-3);display:flex;flex-direction:column;gap:var(--space-3);min-height:148px;}
+.ritmo-dia.es-hoy{border-color:var(--color-gold);box-shadow:0 0 0 1px var(--color-gold) inset;}
+.ritmo-dia.es-domingo{opacity:.55;}
+.ritmo-dia__etiqueta{font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;color:var(--color-text-muted);letter-spacing:.04em;}
+.ritmo-dia__numero{font-family:var(--font-display);font-size:var(--fs-lg);}
+.ritmo-dia__barra-track{flex:1;display:flex;align-items:flex-end;}
+.ritmo-dia__barra{width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--color-gold),var(--color-gold-strong));transition:height var(--transition-base);}
+.ritmo-dia__pie{font-size:var(--fs-xs);color:var(--color-text-muted);}
+.ritmo-dia__pie strong{color:var(--color-text);font-family:var(--font-mono);}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space-4);margin-bottom:var(--space-6);}
+.kpi{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-5);box-shadow:var(--shadow-sm);}
+.kpi__etiqueta{font-size:var(--fs-xs);color:var(--color-text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin-bottom:var(--space-2);}
+.kpi__valor{font-family:var(--font-mono);font-size:var(--fs-xl);font-variant-numeric:tabular-nums;}
+.kpi__valor--sm{font-size:var(--fs-md);font-family:var(--font-body);font-weight:700;}
+.kpi--dorado .kpi__valor{color:var(--color-gold-strong);}
+.kpi--peligro .kpi__valor{color:var(--color-danger);}
+.kpi--exito .kpi__valor{color:var(--color-success);}
+.kpi--plum .kpi__valor{color:var(--color-plum);}
+.kpi--info .kpi__valor{color:var(--color-info);}
+
+.dashboard-fila{display:grid;grid-template-columns:2fr 1fr;gap:var(--space-4);}
+.lista-cheques{display:flex;flex-direction:column;gap:var(--space-3);max-height:280px;overflow-y:auto;}
+.cheque-item{display:flex;align-items:center;justify-content:space-between;padding:var(--space-3);border-radius:var(--radius-sm);background:var(--color-surface-alt);gap:var(--space-2);}
+.cheque-item__cliente{font-weight:600;font-size:var(--fs-sm);}
+.cheque-item__monto{font-family:var(--font-mono);font-weight:600;white-space:nowrap;}
+
+.reporte-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);}
+.estado-vacio{text-align:center;padding:var(--space-7) var(--space-4);color:var(--color-text-muted);}
+.estado-vacio svg{width:40px;height:40px;stroke:var(--color-border);margin:0 auto var(--space-3);}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar">
+      <h1 class="topbar__titulo" id="topbar-titulo">Dashboard</h1>
+      <span class="topbar__fecha" id="topbar-fecha"></span>
+    </div>
+    <div class="contenido" id="contenido"></div>
+  </div>
+</div>
+
+<nav class="bottomnav"><div class="bottomnav__scroll" id="bottomnav-scroll"></div></nav>
+<div class="toast-contenedor" id="toasts"></div>
+<div id="modal-root"></div>
+<script>
+/* ==========================================================================
+   ICONOS — set SVG en línea, sin dependencias externas
+   ========================================================================== */
+const ICONOS = {
+  marca: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/><path d="M14.5 2.5c2 0 3 1 3 3-2 0-3-1-3-3Z"/></svg>`,
+  dashboard: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>`,
+  calendario: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>`,
+  clientes: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="8.5" r="2.4"/><path d="M16 14.3c2.6.4 4.5 2.4 4.5 5.2"/></svg>`,
+  limpiezas: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 6 15h5l-1 6 9-13h-6l1-5Z"/></svg>`,
+  nomina: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>`,
+  propinas: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M12 20v2M5 5l1.5 1.5M17.5 17.5 19 19M2 12h2M20 12h2M5 19l1.5-1.5M17.5 6.5 19 5"/><circle cx="12" cy="12" r="4"/></svg>`,
+  ingresos: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg>`,
+  gastos: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 9"/><path d="M15 18h6v-6"/></svg>`,
+  cheques: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 15c1.5 0 1.5-2 3-2s1.5 2 3 2 1.5-2 3-2 1.5 2 3 2"/></svg>`,
+  empleadas: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20.5c0-4.1 3.4-6.5 7.5-6.5s7.5 2.4 7.5 6.5"/></svg>`,
+  reportes: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M11 20V4M18 20v-7"/></svg>`,
+  configuracion: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V19a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 17.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 13a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 6.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 2.6a1.7 1.7 0 0 0 1-1.55V1a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 2.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 6.6a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>`,
+  info: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg>`,
+  buscar: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>`,
+  cerrar: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+  mas: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  editar: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+  eliminar: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>`,
+  subir: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>`,
+  bajar: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13M7 12l5 5 5-5"/><path d="M4 20h16"/></svg>`,
+  flechaIzq: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+  flechaDer: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
+  equipo: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.6"/><path d="M2 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M14.5 15c2.6.3 4.5 2.2 4.5 5"/></svg>`,
+  trofeo: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/></svg>`
+};
+</script>
+<script>
+/* ==========================================================================
+   UTILIDADES
+   ========================================================================== */
+const Utils = {
+  formatoMoneda(n){ n = Number(n)||0; return '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); },
+  formatoFechaLarga(d){ return d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); },
+  formatoFechaCorta(iso){ if(!iso) return '—'; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; },
+  hoyISO(){ return new Date().toISOString().slice(0,10); },
+  uuid(){ return 'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8); },
+  escapeHtml(s){ if(s==null) return ''; return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
+  claveMes(iso){ return iso ? iso.slice(0,7) : ''; },
+  nombreMes(claveMes){ const [y,m] = claveMes.split('-').map(Number); return new Date(y, m-1, 1).toLocaleDateString('es-ES',{month:'long',year:'numeric'}); },
+  fechaISO(d){ return d.toISOString().slice(0,10); },
+  diaSemanaISOaISO(fechaISO){ return new Date(fechaISO+'T00:00:00'); },
+  /** Lunes de la semana (Mon-Sat) a la que pertenece una fecha. Domingo no pertenece a ninguna semana de nómina. */
+  lunesDeSemana(fecha){
+    const d = new Date(fecha); const diaSemana = d.getDay(); // 0=domingo
+    if(diaSemana===0) return null; // domingo no pertenece a nómina
+    const offset = diaSemana - 1; // lunes=1 -> 0
+    const lunes = new Date(d); lunes.setDate(d.getDate()-offset); lunes.setHours(0,0,0,0);
+    return lunes;
+  },
+  inicioSemana(fecha){ const d = new Date(fecha); const dia = (d.getDay()+6)%7; d.setDate(d.getDate()-dia); d.setHours(0,0,0,0); return d; },
+  sumar(arr, fn){ return arr.reduce((a,x)=>a+(fn?fn(x):x),0); },
+  debounce(fn, ms){ let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), ms||250); }; },
+  colorEstadoPago(estado){ return { 'Pendiente':'pendiente','Pagado':'exito','Cheque con empleada':'dorado','Cheque recibido en oficina':'dorado','Cheque depositado':'info','Cancelado':'peligro' }[estado] || 'gris'; },
+  colorEstadoLimpieza(estado){ return { 'Programada':'info','Completada':'exito','Cancelada':'peligro' }[estado] || 'gris'; },
+  colorEstadoPropina(estado){ return { 'Prometida':'pendiente','Recibida':'info','Pagada a la empleada':'exito' }[estado] || 'gris'; },
+  /** Descarga cualquier tabla de reporte como CSV — no requiere librerías. */
+  exportarCSV(nombreArchivo, encabezados, filas){
+    const escapar = v => `"${String(v??'').replace(/"/g,'""')}"`;
+    const contenido = [encabezados.map(escapar).join(','), ...filas.map(f=>f.map(escapar).join(','))].join('\r\n');
+    const blob = new Blob(['\uFEFF'+contenido], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = nombreArchivo.endsWith('.csv') ? nombreArchivo : nombreArchivo+'.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+};
+</script>
+<script>
+/* ==========================================================================
+   CAPA DE DATOS — IndexedDB
+   v2 del esquema: las limpiezas ahora incorporan directamente sus campos
+   de pago (antes vivían en un almacén "pagos" separado y había que
+   mantenerlos sincronizados — fuente de errores y de código duplicado).
+   El almacén "pagos" se conserva únicamente para poder migrar datos de
+   instalaciones anteriores; nada nuevo se escribe ahí.
+   ========================================================================== */
+const DB = {
+  _db:null, NOMBRE:'limpieza_db', VERSION:2,
+  ALMACENES:['clientes','limpiezas','pagos','empleadas','gastos','configuracion','pagosNomina'],
+  abrir(){
+    return new Promise((resolve,reject)=>{
+      const req = indexedDB.open(this.NOMBRE, this.VERSION);
+      req.onupgradeneeded = (e)=>{
+        const db = e.target.result;
+        this.ALMACENES.forEach(n=>{ if(!db.objectStoreNames.contains(n)) db.createObjectStore(n,{keyPath:'id'}); });
+      };
+      req.onsuccess = (e)=>{ this._db = e.target.result; resolve(this._db); };
+      req.onerror = (e)=> reject(e.target.error);
+    });
+  },
+  obtenerTodos(almacen){
+    return new Promise((resolve,reject)=>{
+      const tx = this._db.transaction(almacen,'readonly');
+      const req = tx.objectStore(almacen).getAll();
+      req.onsuccess = ()=> resolve(req.result||[]);
+      req.onerror = (e)=> reject(e.target.error);
+    });
+  },
+  guardar(almacen, valor){
+    return new Promise((resolve,reject)=>{
+      const tx = this._db.transaction(almacen,'readwrite');
+      tx.objectStore(almacen).put(valor);
+      tx.oncomplete = ()=> resolve(valor);
+      tx.onerror = (e)=> reject(e.target.error);
+    });
+  },
+  eliminar(almacen, id){
+    return new Promise((resolve,reject)=>{
+      const tx = this._db.transaction(almacen,'readwrite');
+      tx.objectStore(almacen).delete(id);
+      tx.oncomplete = ()=> resolve(id);
+      tx.onerror = (e)=> reject(e.target.error);
+    });
+  }
+};
+</script>
+<script>
+/* ==========================================================================
+   STORE — estado central, pub/sub y TODA la lógica de negocio.
+   Ninguna vista calcula comisiones, propinas o nómina por su cuenta:
+   siempre pasan por aquí, para que exista una sola fuente de verdad.
+   ========================================================================== */
+const CONFIG_DEFECTO = {
+  id: 'config',
+  porcentajeComision: 67.5,
+  metodosPago: ['Venmo','Zelle','CashApp','Cheque','Efectivo','Tarjeta'],
+  categoriasGastos: ['Gasolina','Productos','Publicidad','Seguros','Software','Internet','Equipos','Uniformes','Herramientas','Reparaciones','Impuestos','Otros'],
+  tiposLimpieza: ['Regular','Profunda','Mudanza','Post-construcción','Oficina'],
+  frecuencias: ['Semanal','Quincenal','Mensual','Única vez'],
+  ciudades: [],
+  cuentas: ['Caja / Efectivo oficina','Cuenta bancaria principal']
+};
+const ESTADOS_LIMPIEZA = ['Programada','Completada','Cancelada'];
+const ESTADOS_PAGO = ['Pendiente','Pagado','Cheque con empleada','Cheque recibido en oficina','Cheque depositado','Cancelado'];
+const ESTADOS_PROPINA = ['Prometida','Recibida','Pagada a la empleada'];
+const TOLERANCIA = 0.01; // margen para comparar sumas de dinero/porcentajes en punto flotante
+
+const Store = {
+  datos:{ clientes:[], limpiezas:[], pagos:[], empleadas:[], gastos:[], configuracion:[], pagosNomina:[] },
+  _listeners:{},
+
+  async init(){
+    await DB.abrir();
+    for(const almacen of DB.ALMACENES) this.datos[almacen] = await DB.obtenerTodos(almacen);
+    await this._asegurarConfiguracionCompleta();
+    await this._migrarDatosLegado();
+  },
+
+  /** Garantiza que exista un registro de configuración con TODAS las claves
+      de CONFIG_DEFECTO. Si ya existía uno de una versión anterior (por
+      ejemplo con "porcentajeEmpleada" en vez de "porcentajeComision", o sin
+      "cuentas"), rellena solo lo que falte — nunca pisa lo que el usuario
+      ya haya configurado. Este es el bug que dejaba el Dashboard en blanco
+      cuando el navegador ya tenía datos de una versión previa de la app:
+      el registro de configuración quedaba con campos faltantes y cualquier
+      pantalla que los leyera fallaba en silencio. */
+  async _asegurarConfiguracionCompleta(){
+    let cfg = this.config();
+    if(!cfg){ await this.guardar('configuracion', {...CONFIG_DEFECTO}); return; }
+    let cambios = false;
+    if(cfg.porcentajeComision===undefined && cfg.porcentajeEmpleada!=null){ cfg.porcentajeComision = cfg.porcentajeEmpleada; cambios = true; }
+    for(const clave in CONFIG_DEFECTO){
+      if(cfg[clave]===undefined){ cfg[clave] = CONFIG_DEFECTO[clave]; cambios = true; }
+    }
+    if(cambios) await this.guardar('configuracion', cfg);
+  },
+
+  /** Migración de instalaciones anteriores: fusiona los "pagos" sueltos
+      (esquema v1) dentro del registro de Limpieza correspondiente, y
+      convierte el reparto de una sola empleada al nuevo formato de filas.
+      No borra nada del almacén anterior: solo deja de usarlo. */
+  async _migrarDatosLegado(){
+    let huboMigracion = false;
+    for(const l of this.datos.limpiezas){
+      if(l.estadoPago === undefined){
+        const pagoViejo = this.datos.pagos.find(p=>p.limpiezaId===l.id);
+        l.estadoPago = pagoViejo ? pagoViejo.estado : 'Pendiente';
+        l.fechaPagoReal = pagoViejo && pagoViejo.estado!=='Pendiente' ? pagoViejo.fecha : '';
+        l.cuenta = '';
+        huboMigracion = true;
+      }
+      if(!Array.isArray(l.reparto)){
+        l.reparto = (l.empleadasAsignadas||[]).length
+          ? l.empleadasAsignadas.map(id => ({ empleadaId:id, porcentaje: +(100/l.empleadasAsignadas.length).toFixed(2), monto: l.pagoEmpleadas/(l.empleadasAsignadas.length||1) }))
+          : [];
+        l.propina = l.propina || null;
+        huboMigracion = true;
+      }
+      if(l.comisionTotal===undefined){ l.comisionTotal = l.pagoEmpleadas ?? 0; }
+    }
+    if(huboMigracion){ for(const l of this.datos.limpiezas) await DB.guardar('limpiezas', l); }
+  },
+
+  config(){ return this.datos.configuracion.find(c=>c.id==='config'); },
+  on(evento, cb){ (this._listeners[evento] ||= []).push(cb); },
+  emit(evento, payload){ (this._listeners[evento]||[]).forEach(cb=>cb(payload)); },
+
+  async guardar(almacen, valor){
+    if(!valor.id) valor.id = Utils.uuid();
+    await DB.guardar(almacen, valor);
+    const idx = this.datos[almacen].findIndex(x=>x.id===valor.id);
+    if(idx>=0) this.datos[almacen][idx]=valor; else this.datos[almacen].push(valor);
+    this.emit('cambio:'+almacen, valor);
+    return valor;
+  },
+  async eliminar(almacen, id){
+    await DB.eliminar(almacen, id);
+    this.datos[almacen] = this.datos[almacen].filter(x=>x.id!==id);
+    this.emit('cambio:'+almacen, {id, eliminado:true});
+  },
+
+  cliente(id){ return this.datos.clientes.find(c=>c.id===id); },
+  empleada(id){ return this.datos.empleadas.find(e=>e.id===id); },
+  empleadasActivas(){ return this.datos.empleadas.filter(e=>e.activa!==false); },
+  limpieza(id){ return this.datos.limpiezas.find(l=>l.id===id); },
+  limpiezaVigente(l){ return l.estado !== 'Cancelada'; },
+
+  /* ---------------- Reparto de comisión entre empleadas ---------------- */
+
+  /** pool de comisión = precio * % de comisión de la empresa.
+      Cada fila.monto = pool * (fila.porcentaje/100). El % de cada fila es
+      SIEMPRE relativo al pool (no al precio de la casa). */
+  calcularReparto(precio, porcentajeComision, filas){
+    precio = Number(precio)||0;
+    const pool = +(precio * (porcentajeComision/100)).toFixed(2);
+    const filasConMonto = (filas||[]).map(f => ({ ...f, monto: +(pool * (Number(f.porcentaje)||0)/100).toFixed(2) }));
+    const gananciaEmpresa = +(precio - pool).toFixed(2);
+    return { pool, filasConMonto, gananciaEmpresa };
+  },
+  /** Valida que el reparto sea guardable. Devuelve {ok, mensaje}. */
+  validarReparto(filas){
+    if(!filas || !filas.length) return { ok:false, mensaje:'Agrega al menos una empleada antes de guardar.' };
+    if(filas.some(f=>!f.empleadaId)) return { ok:false, mensaje:'Selecciona una empleada en cada fila.' };
+    const suma = +Utils.sumar(filas, f=>Number(f.porcentaje)||0).toFixed(2);
+    if(Math.abs(suma-100) > TOLERANCIA){
+      const diff = +(100-suma).toFixed(2);
+      return { ok:false, mensaje: diff>0 ? `Falta ${diff}% para completar el 100% (llevas ${suma}%).` : `Sobra ${Math.abs(diff)}% — llevas ${suma}%, debe ser exactamente 100%.` };
+    }
+    return { ok:true, mensaje:'✓ 100% asignado correctamente.' };
+  },
+
+  /* ---------------- Propinas (independientes de la comisión) ---------------- */
+
+  /** Reparte una propina entre las empleadas de la limpieza: automático
+      (a partes iguales) o personalizado (montos escritos a mano). */
+  calcularDistribucionPropina(monto, modo, empleadaIds, distribucionManual){
+    monto = Number(monto)||0;
+    if(modo==='personalizado'){
+      return empleadaIds.map(id => ({ empleadaId:id, monto: +(Number((distribucionManual||{})[id])||0).toFixed(2) }));
+    }
+    const partes = empleadaIds.length || 1;
+    const base = +(monto/partes).toFixed(2);
+    return empleadaIds.map((id,i) => ({ empleadaId:id, monto: i===partes-1 ? +(monto - base*(partes-1)).toFixed(2) : base }));
+  },
+  validarPropina(propina, empleadaIds){
+    if(!propina || !Number(propina.monto)) return { ok:true, mensaje:'' }; // sin propina, no hay nada que validar
+    if(propina.modoReparto==='personalizado'){
+      const suma = Utils.sumar(propina.distribucion, d=>Number(d.monto)||0);
+      if(Math.abs(suma - Number(propina.monto)) > TOLERANCIA){
+        return { ok:false, mensaje:`La distribución personalizada suma ${Utils.formatoMoneda(suma)}, pero la propina es de ${Utils.formatoMoneda(propina.monto)}.` };
+      }
+    }
+    if(!empleadaIds.length) return { ok:false, mensaje:'No puedes registrar una propina sin empleadas asignadas a la limpieza.' };
+    return { ok:true, mensaje:'' };
+  },
+
+  /* ---------------- Guardar limpieza (única fuente de verdad) ---------------- */
+  async guardarLimpieza(datos){
+    const cfg = this.config();
+    const porcentaje = datos.id && this.limpieza(datos.id) ? this.limpieza(datos.id).porcentajeComisionAplicado ?? cfg.porcentajeComision : cfg.porcentajeComision;
+    const { pool, filasConMonto, gananciaEmpresa } = this.calcularReparto(datos.precio, porcentaje, datos.reparto);
+    datos.porcentajeComisionAplicado = porcentaje;
+    datos.reparto = filasConMonto;
+    datos.comisionTotal = pool;
+    datos.gananciaEmpresa = gananciaEmpresa;
+    if(datos.propina && Number(datos.propina.monto)>0){
+      datos.propina.distribucion = this.calcularDistribucionPropina(datos.propina.monto, datos.propina.modoReparto, datos.reparto.map(f=>f.empleadaId), datos.propina.distribucionManual);
+    } else {
+      datos.propina = null;
+    }
+    return this.guardar('limpiezas', datos);
+  },
+
+  /* ---------------- Agregaciones para Dashboard / Reportes ---------------- */
+  limpiezasEnRango(desdeISO, hastaISO){ return this.datos.limpiezas.filter(l=> l.fecha >= desdeISO && l.fecha <= hastaISO && this.limpiezaVigente(l)); },
+  totalGastosEnRango(desdeISO, hastaISO){ return Utils.sumar(this.datos.gastos.filter(g=> g.fecha>=desdeISO && g.fecha<=hastaISO), g=>g.monto); },
+  todasLasPropinas(){ return this.datos.limpiezas.filter(l=>l.propina && this.limpiezaVigente(l)).map(l=>({...l.propina, limpieza:l})); },
+
+  /* ---------------- Nómina: Lunes a Sábado, generada, no escrita a mano ---------------- */
+
+  /** Devuelve la clave (fecha lunes en ISO) de todas las semanas que
+      tienen al menos una limpieza vigente, más recientes primero. */
+  semanasConDatos(){
+    const claves = new Set();
+    this.datos.limpiezas.forEach(l=>{
+      if(!this.limpiezaVigente(l)) return;
+      const lunes = Utils.lunesDeSemana(l.fecha);
+      if(lunes) claves.add(Utils.fechaISO(lunes));
+    });
+    return [...claves].sort().reverse();
+  },
+
+  /** Calcula la nómina completa de una semana (lunes ISO como clave). */
+  nominaDeSemana(lunesISO){
+    const lunes = new Date(lunesISO+'T00:00:00');
+    const sabado = new Date(lunes); sabado.setDate(lunes.getDate()+5);
+    const sabadoISO = Utils.fechaISO(sabado);
+    const limpiezas = this.datos.limpiezas.filter(l=> this.limpiezaVigente(l) && l.fecha>=lunesISO && l.fecha<=sabadoISO);
+
+    const porEmpleada = {};
+    limpiezas.forEach(l=>{
+      (l.reparto||[]).forEach(f=>{
+        const e = porEmpleada[f.empleadaId] ||= { empleadaId:f.empleadaId, casas:0, montoVendido:0, comision:0, propinas:0 };
+        e.casas += 1; e.montoVendido += Number(l.precio)||0; e.comision += Number(f.monto)||0;
+      });
+      if(l.propina) (l.propina.distribucion||[]).forEach(d=>{
+        const e = porEmpleada[d.empleadaId] ||= { empleadaId:d.empleadaId, casas:0, montoVendido:0, comision:0, propinas:0 };
+        e.propinas += Number(d.monto)||0;
+      });
+    });
+
+    return Object.values(porEmpleada).map(e=>{
+      const totalAPagar = +(e.comision + e.propinas).toFixed(2);
+      const registroPago = this.datos.pagosNomina.find(p=>p.semana===lunesISO && p.empleadaId===e.empleadaId);
+      const montoPagado = registroPago ? Number(registroPago.montoPagado)||0 : 0;
+      let estado = 'Pendiente';
+      if(montoPagado >= totalAPagar - TOLERANCIA && totalAPagar>0) estado='Pagado';
+      else if(montoPagado>0) estado='Pago parcial';
+      return { ...e, totalAPagar, montoPagado, saldoPendiente:+(totalAPagar-montoPagado).toFixed(2), fechaPago: registroPago?.fechaPago||'', estado, notas: registroPago?.notas||'' };
+    }).sort((a,b)=> (this.empleada(b.empleadaId)?.nombre||'').localeCompare(this.empleada(a.empleadaId)?.nombre||'') * -1);
+  },
+  async registrarPagoNomina(lunesISO, empleadaId, montoPagado, fechaPago, notas){
+    const existente = this.datos.pagosNomina.find(p=>p.semana===lunesISO && p.empleadaId===empleadaId);
+    await this.guardar('pagosNomina', { id: existente?.id, semana:lunesISO, empleadaId, montoPagado:Number(montoPagado)||0, fechaPago, notas });
+  }
+};
+</script>
+<script>
+/* ==========================================================================
+   HELPERS DE UI: toast, modal, confirmación
+   ========================================================================== */
+function mostrarToast(mensaje, tipo){
+  const cont = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast' + (tipo ? ' toast--'+tipo : '');
+  el.textContent = mensaje;
+  cont.appendChild(el);
+  setTimeout(()=> el.remove(), 3200);
+}
+function abrirModal({titulo, cuerpoHtml, ancho, alMontar}){
+  cerrarModal();
+  const root = document.getElementById('modal-root');
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'overlay-activo';
+  overlay.innerHTML = `
+    <div class="modal ${ancho?'modal--ancho':''}" role="dialog" aria-modal="true">
+      <div class="modal__cabecera">
+        <h2 style="margin:0">${titulo}</h2>
+        <button class="modal__cerrar" data-cerrar-modal>${ICONOS.cerrar}</button>
+      </div>
+      <div id="modal-cuerpo">${cuerpoHtml}</div>
+    </div>`;
+  root.appendChild(overlay);
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) cerrarModal(); });
+  overlay.querySelector('[data-cerrar-modal]').addEventListener('click', cerrarModal);
+  document.addEventListener('keydown', escCierraModal);
+  if(alMontar) alMontar(overlay.querySelector('#modal-cuerpo'));
+}
+function escCierraModal(e){ if(e.key==='Escape') cerrarModal(); }
+function cerrarModal(){
+  const existente = document.getElementById('overlay-activo');
+  if(existente) existente.remove();
+  document.removeEventListener('keydown', escCierraModal);
+}
+function confirmarAccion(mensaje, alConfirmar){
+  abrirModal({
+    titulo:'Confirmar',
+    cuerpoHtml:`<p>${mensaje}</p><div class="modal__pie"><button class="btn btn-secundario" data-cerrar-modal>Cancelar</button><button class="btn btn-peligro" id="btn-confirmar-si">Sí, continuar</button></div>`,
+    alMontar(cuerpo){ cuerpo.querySelector('#btn-confirmar-si').addEventListener('click', ()=>{ cerrarModal(); alConfirmar(); }); }
+  });
+}
+
+/* ==========================================================================
+   RUTAS Y NAVEGACIÓN
+   ========================================================================== */
+const RUTAS = [
+  { hash:'#/dashboard',     etiqueta:'Dashboard',     icono:'dashboard',     render:(c)=>renderDashboard(c) },
+  { hash:'#/calendario',    etiqueta:'Calendario',    icono:'calendario',    render:(c)=>renderCalendario(c) },
+  { hash:'#/clientes',      etiqueta:'Clientes',      icono:'clientes',      render:(c)=>renderClientes(c) },
+  { hash:'#/limpiezas',     etiqueta:'Limpiezas',     icono:'limpiezas',     render:(c)=>renderLimpiezas(c) },
+  { hash:'#/nomina',        etiqueta:'Nómina',        icono:'nomina',        render:(c)=>renderNomina(c) },
+  { hash:'#/propinas',      etiqueta:'Propinas',      icono:'propinas',      render:(c)=>renderPropinas(c) },
+  { hash:'#/ingresos',      etiqueta:'Ingresos',      icono:'ingresos',      render:(c)=>renderIngresos(c) },
+  { hash:'#/gastos',        etiqueta:'Gastos',        icono:'gastos',        render:(c)=>renderGastos(c) },
+  { hash:'#/cheques',       etiqueta:'Cheques',       icono:'cheques',       render:(c)=>renderCheques(c) },
+  { hash:'#/empleadas',     etiqueta:'Empleadas',     icono:'empleadas',     render:(c)=>renderEmpleadas(c) },
+  { hash:'#/reportes',      etiqueta:'Reportes',      icono:'reportes',      render:(c)=>renderReportes(c) },
+  { hash:'#/configuracion', etiqueta:'Configuración', icono:'configuracion', render:(c)=>renderConfiguracion(c) },
+];
+function renderSidebar(){
+  const sidebar = document.getElementById('sidebar');
+  const actual = location.hash || '#/dashboard';
+  sidebar.innerHTML = `
+    <div class="sidebar__marca">
+      <div class="sidebar__marca-icono">${ICONOS.marca}</div>
+      <div class="sidebar__marca-texto">Dora's Home Cleaning<small>LLC · ERP</small></div>
+    </div>
+    <nav class="sidebar__nav">${RUTAS.map(r=>`<a class="nav-item ${r.hash===actual?'activo':''}" href="${r.hash}">${ICONOS[r.icono]}<span class="nav-item__label">${r.etiqueta}</span></a>`).join('')}</nav>
+    <div class="sidebar__pie">Dora's Home Cleaning © ${new Date().getFullYear()}</div>`;
+  const bottom = document.getElementById('bottomnav-scroll');
+  bottom.innerHTML = RUTAS.map(r=>`<a class="nav-item ${r.hash===actual?'activo':''}" href="${r.hash}">${ICONOS[r.icono]}<span class="nav-item__label">${r.etiqueta}</span></a>`).join('');
+}
+function router(){
+  cerrarModal();
+  const actual = location.hash || '#/dashboard';
+  const ruta = RUTAS.find(r=>r.hash===actual) || RUTAS[0];
+  document.getElementById('topbar-titulo').textContent = ruta.etiqueta;
+  renderSidebar();
+  const contenedor = document.getElementById('contenido');
+  try {
+    ruta.render(contenedor);
+  } catch(err){
+    console.error('Error al mostrar "'+ruta.etiqueta+'":', err);
+    mostrarErrorEnPantalla(contenedor, err);
+  }
+}
+
+/** Nunca dejamos la pantalla en blanco sin explicación: si un módulo falla
+    al renderizar, se muestra aquí el motivo exacto (y queda en la consola
+    del navegador con F12), en vez de un vacío silencioso e indescifrable. */
+function mostrarErrorEnPantalla(contenedor, err){
+  contenedor.innerHTML = `
+    <div class="tarjeta" style="border-color:var(--color-danger)">
+      <div class="tarjeta__cabecera"><span class="tarjeta__titulo" style="color:var(--color-danger)">Esta pantalla no pudo cargar</span></div>
+      <p>Ocurrió un error inesperado: <code class="cifra">${Utils.escapeHtml(err && err.message || String(err))}</code></p>
+      <p class="hint">Abre las herramientas de desarrollador del navegador (F12 → pestaña "Console") para ver el detalle técnico, y compártelo si necesitas ayuda para corregirlo.</p>
+      <button class="btn btn-secundario" onclick="location.hash='#/dashboard'; router();">Volver al Dashboard</button>
+    </div>`;
+}
+</script>
+<script>
+/* Red de seguridad global: cualquier error de JavaScript que escape de los
+   try/catch locales (por ejemplo, uno ocurrido antes de que exista el
+   router) también se muestra en pantalla en vez de dejarla en blanco. */
+window.addEventListener('error', (e)=>{
+  const contenedor = document.getElementById('contenido');
+  if(contenedor && !contenedor.innerHTML.trim()) mostrarErrorEnPantalla(contenedor, e.error||{message:e.message});
+});
+window.addEventListener('unhandledrejection', (e)=>{
+  const contenedor = document.getElementById('contenido');
+  if(contenedor && !contenedor.innerHTML.trim()) mostrarErrorEnPantalla(contenedor, e.reason||{message:'Promesa rechazada sin detalle'});
+});
+</script>
+<script>
+/* ==========================================================================
+   MÓDULO: CONFIGURACIÓN
+   Único lugar donde se editan catálogos y el % de comisión. La gestión de
+   empleadas vive aquí también (reutiliza el mismo formulario que el
+   módulo Empleadas, para no duplicar lógica de alta/edición).
+   ========================================================================== */
+function renderConfiguracion(contenedor){
+  const cfg = Store.config();
+  const listas = [
+    {clave:'metodosPago', titulo:'Métodos de pago'},
+    {clave:'cuentas', titulo:'Cuentas donde ingresa el dinero'},
+    {clave:'categoriasGastos', titulo:'Categorías de gastos'},
+    {clave:'tiposLimpieza', titulo:'Tipos de limpieza'},
+    {clave:'frecuencias', titulo:'Frecuencias'},
+    {clave:'ciudades', titulo:'Ciudades'},
+  ];
+  contenedor.innerHTML = `
+    <div class="tarjeta seccion">
+      <div class="tarjeta__cabecera"><span class="tarjeta__titulo">Reparto de comisión</span></div>
+      <div class="campo" style="max-width:280px"><label>% de comisión total que se reparte entre empleadas por limpieza</label><input type="number" id="cfg-porcentaje" min="0" max="100" step="0.5" value="${cfg.porcentajeComision}"></div>
+      <p class="hint">La empresa conserva el ${(100-cfg.porcentajeComision).toFixed(1)}% restante de cada limpieza. Este % se aplica a limpiezas nuevas; las ya guardadas conservan el % con el que se registraron, para no alterar el pasado.</p>
+      <button class="btn btn-primary" id="cfg-guardar-pct">Guardar porcentaje</button>
+    </div>
+
+    <div class="tarjeta seccion">
+      <div class="tarjeta__cabecera"><span class="tarjeta__titulo">Empleadas</span></div>
+      <div class="tabla-wrap"><table class="tabla"><thead><tr><th>Nombre</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+        <tbody>${Store.datos.empleadas.length ? Store.datos.empleadas.map(e=>`
+          <tr><td>${Utils.escapeHtml(e.nombre)}</td><td>${Utils.escapeHtml(e.telefono||'—')}</td><td><span class="badge badge--${e.activa!==false?'exito':'gris'}">${e.activa!==false?'Activa':'Inactiva'}</span></td>
+          <td class="tabla__acciones"><button class="btn btn-fantasma btn-sm" data-cfg-editar-empleada="${e.id}">${ICONOS.editar}</button><button class="btn btn-fantasma btn-sm" data-cfg-eliminar-empleada="${e.id}">${ICONOS.eliminar}</button></td></tr>
+        `).join('') : `<tr><td colspan="4" class="tabla__vacio">Sin empleadas todavía.</td></tr>`}</tbody></table></div>
+      <div style="margin-top:var(--space-3)"><button class="btn btn-secundario" id="cfg-nueva-empleada">${ICONOS.mas} Agregar empleada</button></div>
+    </div>
+
+    ${listas.map(l=>`
+      <div class="tarjeta seccion">
+        <div class="tarjeta__cabecera"><span class="tarjeta__titulo">${l.titulo}</span></div>
+        <div class="chip-lista" data-lista="${l.clave}">
+          ${cfg[l.clave].map(v=>`<span class="chip">${Utils.escapeHtml(v)}<button data-quitar="${l.clave}" data-valor="${Utils.escapeHtml(v)}">${ICONOS.cerrar}</button></span>`).join('') || '<span class="hint">Sin elementos todavía.</span>'}
+        </div>
+        <div class="chip-agregar"><input type="text" placeholder="Agregar nuevo..." data-input-lista="${l.clave}"><button class="btn btn-secundario btn-sm" data-agregar-lista="${l.clave}">${ICONOS.mas} Agregar</button></div>
+      </div>
+    `).join('')}
+  `;
+
+  contenedor.querySelector('#cfg-guardar-pct').addEventListener('click', async ()=>{
+    const val = parseFloat(contenedor.querySelector('#cfg-porcentaje').value);
+    if(isNaN(val) || val<0 || val>100){ mostrarToast('Ingresa un porcentaje válido (0-100)','error'); return; }
+    cfg.porcentajeComision = val;
+    await Store.guardar('configuracion', cfg);
+    mostrarToast('Porcentaje actualizado','exito');
+    renderConfiguracion(contenedor);
+  });
+  contenedor.querySelector('#cfg-nueva-empleada').addEventListener('click', ()=>abrirFormularioEmpleada(null, ()=>renderConfiguracion(contenedor)));
+  contenedor.querySelectorAll('[data-cfg-editar-empleada]').forEach(b=>b.addEventListener('click', ()=>abrirFormularioEmpleada(Store.empleada(b.dataset.cfgEditarEmpleada), ()=>renderConfiguracion(contenedor))));
+  contenedor.querySelectorAll('[data-cfg-eliminar-empleada]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      confirmarAccion('¿Eliminar esta empleada? El historial de limpiezas ya registradas se conserva.', async ()=>{
+        await Store.eliminar('empleadas', b.dataset.cfgEliminarEmpleada);
+        mostrarToast('Empleada eliminada'); renderConfiguracion(contenedor);
+      });
+    });
+  });
+  contenedor.querySelectorAll('[data-agregar-lista]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const clave = btn.dataset.agregarLista;
+      const input = contenedor.querySelector(`[data-input-lista="${clave}"]`);
+      const val = input.value.trim();
+      if(!val) return;
+      if(cfg[clave].includes(val)){ mostrarToast('Ya existe en la lista','error'); return; }
+      cfg[clave].push(val);
+      await Store.guardar('configuracion', cfg);
+      renderConfiguracion(contenedor);
+    });
+  });
+  contenedor.querySelectorAll('[data-quitar]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const clave = btn.dataset.quitar, val = btn.dataset.valor;
+      cfg[clave] = cfg[clave].filter(v=>v!==val);
+      await Store.guardar('configuracion', cfg);
+      renderConfiguracion(contenedor);
+    });
+  });
+}
+</script>
+<script>
+/* ==========================================================================
+   MÓDULO: CLIENTES (CRUD + ficha con historial)
+   ========================================================================== */
+let _clientesFiltro = { texto:'', ciudad:'', estado:'' };
+
+function renderClientes(contenedor){
+  const filtrados = Store.datos.clientes.filter(c=>{
+    if(_clientesFiltro.texto){
+      const t = _clientesFiltro.texto.toLowerCase();
+      if(!(`${c.nombre} ${c.direccion} ${c.telefono} ${c.correo}`.toLowerCase().includes(t))) return false;
+    }
+    if(_clientesFiltro.ciudad && c.ciudad !== _clientesFiltro.ciudad) return false;
+    if(_clientesFiltro.estado && c.estado !== _clientesFiltro.estado) return false;
+    return true;
+  });
+  const ciudades = [...new Set(Store.datos.clientes.map(c=>c.ciudad).filter(Boolean))];
+
+  contenedor.innerHTML = `
+    <div class="seccion__cabecera">
+      <div class="barra-filtros">
+        <div class="buscador">${ICONOS.buscar}<input type="text" id="f-texto" placeholder="Buscar por nombre, dirección, teléfono..." value="${Utils.escapeHtml(_clientesFiltro.texto)}"></div>
+        <select id="f-ciudad"><option value="">Todas las ciudades</option>${ciudades.map(c=>`<option ${c===_clientesFiltro.ciudad?'selected':''}>${c}</option>`).join('')}</select>
+        <select id="f-estado"><option value="">Todos los estados</option><option ${_clientesFiltro.estado==='Activo'?'selected':''}>Activo</option><option ${_clientesFiltro.estado==='Inactivo'?'selected':''}>Inactivo</option></select>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secundario" id="btn-importar-excel">${ICONOS.subir} Importar Excel</button>
+        <button class="btn btn-primary" id="btn-nuevo-cliente">${ICONOS.mas} Nuevo cliente</button>
+      </div>
+    </div>
+    <div class="tabla-wrap">
+      <table class="tabla"><thead><tr><th>Cliente</th><th>Ciudad</th><th>Teléfono</th><th>Frecuencia</th><th>Precio</th><th>Estado</th><th></th></tr></thead>
+        <tbody>${filtrados.length ? filtrados.map(c=>`
+          <tr>
+            <td><span class="tabla__link" data-ver-ficha="${c.id}">${Utils.escapeHtml(c.nombre)}</span><br><span class="hint">${Utils.escapeHtml(c.direccion||'')}</span></td>
+            <td>${Utils.escapeHtml(c.ciudad||'—')}</td>
+            <td>${Utils.escapeHtml(c.telefono||'—')}</td>
+            <td>${Utils.escapeHtml(c.frecuencia||'—')}</td>
+            <td class="cifra">${Utils.formatoMoneda(c.precio)}</td>
+            <td><span class="badge badge--${c.estado==='Activo'?'exito':'gris'}">${c.estado}</span></td>
+            <td class="tabla__acciones"><button class="btn btn-fantasma btn-sm" data-editar-cliente="${c.id}">${ICONOS.editar}</button><button class="btn btn-fantasma btn-sm" data-eliminar-cliente="${c.id}">${ICONOS.eliminar}</button></td>
+          </tr>`).join('') : `<tr><td colspan="7" class="tabla__vacio">No hay clientes que coincidan. Prueba "Nuevo cliente" o "Importar Excel".</td></tr>`}
+        </tbody>
+      </table>
+    </div>`;
+
+  contenedor.querySelector('#f-texto').addEventListener('input', Utils.debounce(e=>{ _clientesFiltro.texto = e.target.value; renderClientes(contenedor); }, 200));
+  contenedor.querySelector('#f-ciudad').addEventListener('change', e=>{ _clientesFiltro.ciudad = e.target.value; renderClientes(contenedor); });
+  contenedor.querySelector('#f-estado').addEventListener('change', e=>{ _clientesFiltro.estado = e.target.value; renderClientes(contenedor); });
+  contenedor.querySelector('#btn-nuevo-cliente').addEventListener('click', ()=> abrirFormularioCliente());
+  contenedor.querySelector('#btn-importar-excel').addEventListener('click', ()=> abrirImportadorExcel());
+  contenedor.querySelectorAll('[data-editar-cliente]').forEach(b=> b.addEventListener('click', ()=> abrirFormularioCliente(Store.cliente(b.dataset.editarCliente))));
+  contenedor.querySelectorAll('[data-ver-ficha]').forEach(b=> b.addEventListener('click', ()=> abrirFichaCliente(b.dataset.verFicha)));
+  contenedor.querySelectorAll('[data-eliminar-cliente]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const c = Store.cliente(b.dataset.eliminarCliente);
+      confirmarAccion(`¿Eliminar a <strong>${Utils.escapeHtml(c.nombre)}</strong>? Su historial de limpiezas ya registradas se conserva.`, async ()=>{
+        await Store.eliminar('clientes', c.id);
+        mostrarToast('Cliente eliminado');
+        renderClientes(contenedor);
+      });
+    });
+  });
+}
+
+function abrirFormularioCliente(cliente){
+  const cfg = Store.config();
+  const c = cliente || { nombre:'', direccion:'', ciudad:'', telefono:'', correo:'', frecuencia:cfg.frecuencias[0]||'', precio:'', estado:'Activo', notas:'' };
+  abrirModal({
+    titulo: cliente ? 'Editar cliente' : 'Nuevo cliente',
+    cuerpoHtml: `
+      <form id="form-cliente">
+        <div class="campo"><label>Nombre</label><input required name="nombre" value="${Utils.escapeHtml(c.nombre)}"></div>
+        <div class="campo-fila">
+          <div class="campo"><label>Dirección</label><input name="direccion" value="${Utils.escapeHtml(c.direccion)}"></div>
+          <div class="campo"><label>Ciudad</label><input name="ciudad" value="${Utils.escapeHtml(c.ciudad)}" list="lista-ciudades"><datalist id="lista-ciudades">${cfg.ciudades.map(x=>`<option value="${x}">`).join('')}</datalist></div>
+        </div>
+        <div class="campo-fila">
+          <div class="campo"><label>Teléfono</label><input name="telefono" value="${Utils.escapeHtml(c.telefono)}"></div>
+          <div class="campo"><label>Correo</label><input type="email" name="correo" value="${Utils.escapeHtml(c.correo)}"></div>
+        </div>
+        <div class="campo-fila">
+          <div class="campo"><label>Frecuencia</label><select name="frecuencia">${cfg.frecuencias.map(f=>`<option ${f===c.frecuencia?'selected':''}>${f}</option>`).join('')}</select></div>
+          <div class="campo"><label>Precio de la limpieza</label><input required type="number" step="0.01" name="precio" value="${c.precio}"></div>
+        </div>
+        <div class="campo"><label>Estado</label><select name="estado"><option ${c.estado==='Activo'?'selected':''}>Activo</option><option ${c.estado==='Inactivo'?'selected':''}>Inactivo</option></select></div>
+        <div class="campo"><label>Notas</label><textarea name="notas" rows="3">${Utils.escapeHtml(c.notas)}</textarea></div>
+        <div class="modal__pie"><button type="button" class="btn btn-secundario" data-cerrar-modal>Cancelar</button><button type="submit" class="btn btn-primary">Guardar cliente</button></div>
+      </form>`,
+    alMontar(cuerpo){
+      cuerpo.querySelector('#form-cliente').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const datos = Object.fromEntries(fd.entries());
+        datos.precio = parseFloat(datos.precio)||0;
+        datos.id = c.id;
+        datos.fechaCreacion = c.fechaCreacion || Utils.hoyISO();
+        if(datos.ciudad && !cfg.ciudades.includes(datos.ciudad)){ cfg.ciudades.push(datos.ciudad); await Store.guardar('configuracion', cfg); }
+        await Store.guardar('clientes', datos);
+        cerrarModal();
+        mostrarToast(cliente ? 'Cliente actualizado' : 'Cliente creado', 'exito');
+        router();
+      });
+    }
+  });
+}
+
+function abrirFichaCliente(clienteId){
+  const c = Store.cliente(clienteId);
+  if(!c) return;
+  const limpiezas = Store.datos.limpiezas.filter(l=>l.clienteId===clienteId).sort((a,b)=> b.fecha.localeCompare(a.fecha));
+  const totalFacturado = Utils.sumar(limpiezas.filter(Store.limpiezaVigente), l=>l.precio);
+  const totalPropinas = Utils.sumar(limpiezas.filter(l=>l.propina), l=>l.propina.monto);
+  abrirModal({
+    titulo: c.nombre, ancho:true,
+    cuerpoHtml: `
+      <div class="ficha-datos">
+        <div class="ficha-dato"><span>Dirección</span><strong>${Utils.escapeHtml(c.direccion||'—')}, ${Utils.escapeHtml(c.ciudad||'')}</strong></div>
+        <div class="ficha-dato"><span>Teléfono / Correo</span><strong>${Utils.escapeHtml(c.telefono||'—')} · ${Utils.escapeHtml(c.correo||'—')}</strong></div>
+        <div class="ficha-dato"><span>Frecuencia / Precio</span><strong>${c.frecuencia||'—'} · ${Utils.formatoMoneda(c.precio)}</strong></div>
+        <div class="ficha-dato"><span>Total facturado / propinas</span><strong>${Utils.formatoMoneda(totalFacturado)} · ${Utils.formatoMoneda(totalPropinas)}</strong></div>
+      </div>
+      <div class="tabs">
+        <div class="tab activo" data-tab="historial">Historial de limpiezas (${limpiezas.length})</div>
+        <div class="tab" data-tab="notas">Notas</div>
+      </div>
+      <div class="pestana-panel activo" data-panel="historial">
+        ${limpiezas.length ? `<div class="tabla-wrap"><table class="tabla"><thead><tr><th>Fecha</th><th>Tipo</th><th>Precio</th><th>Propina</th><th>Estado limpieza</th><th>Estado pago</th></tr></thead><tbody>
+          ${limpiezas.map(l=>`<tr><td>${Utils.formatoFechaCorta(l.fecha)}</td><td>${l.tipoLimpieza}</td><td class="cifra">${Utils.formatoMoneda(l.precio)}</td><td class="cifra">${l.propina?Utils.formatoMoneda(l.propina.monto):'—'}</td><td><span class="badge badge--${Utils.colorEstadoLimpieza(l.estado)}">${l.estado}</span></td><td><span class="badge badge--${Utils.colorEstadoPago(l.estadoPago)}">${l.estadoPago}</span></td></tr>`).join('')}
+        </tbody></table></div>` : '<p>Sin limpiezas registradas todavía.</p>'}
+      </div>
+      <div class="pestana-panel" data-panel="notas"><p style="white-space:pre-wrap">${Utils.escapeHtml(c.notas)||'Sin notas.'}</p></div>
+      <div class="modal__pie"><button class="btn btn-secundario" data-cerrar-modal>Cerrar</button><button class="btn btn-primary" id="btn-editar-desde-ficha">Editar cliente</button></div>
+    `,
+    alMontar(cuerpo){
+      cuerpo.querySelectorAll('.tab').forEach(tab=>{
+        tab.addEventListener('click', ()=>{
+          cuerpo.querySelectorAll('.tab').forEach(t=>t.classList.remove('activo'));
+          cuerpo.querySelectorAll('.pestana-panel').forEach(p=>p.classList.remove('activo'));
+          tab.classList.add('activo');
+          cuerpo.querySelector(`[data-panel="${tab.dataset.tab}"]`).classList.add('activo');
+        });
+      });
+      cuerpo.querySelector('#btn-editar-desde-ficha').addEventListener('click', ()=>{ cerrarModal(); abrirFormularioCliente(c); });
+    }
+  });
+}
+</script>
+<script>
+/* ==========================================================================
+   IMPORTACIÓN INTELIGENTE DE EXCEL (SheetJS)
+   ========================================================================== */
+const PALABRAS_CLAVE_COLUMNAS = {
+  nombre:['nombre','cliente','client','name','customer'], direccion:['direccion','dirección','address','domicilio'],
+  ciudad:['ciudad','city','poblacion','población'], telefono:['telefono','teléfono','phone','celular','tel'],
+  correo:['correo','email','e-mail','mail'], precio:['precio','price','monto','tarifa','rate','costo','cost'],
+  frecuencia:['frecuencia','frequency','recurrencia'], notas:['notas','notes','observaciones','comentarios']
+};
+function detectarColumna(headers, claves){ return headers.findIndex(h => claves.some(k => String(h).toLowerCase().trim().includes(k))); }
+
+function abrirImportadorExcel(){
+  abrirModal({
+    titulo:'Importar clientes desde Excel', ancho:true,
+    cuerpoHtml:`
+      <p>Selecciona tu archivo .xlsx. Se detectan automáticamente las columnas de nombre, dirección, ciudad, teléfono, correo, precio, frecuencia y notas.</p>
+      <div class="campo"><input type="file" id="input-excel" accept=".xlsx,.xls"></div>
+      <div id="zona-preview"></div>`,
+    alMontar(cuerpo){
+      cuerpo.querySelector('#input-excel').addEventListener('change', (e)=>{
+        const archivo = e.target.files[0]; if(!archivo) return;
+        if(typeof XLSX === 'undefined'){ mostrarToast('No se pudo cargar la librería de Excel (revisa tu conexión a internet)','error'); return; }
+        const lector = new FileReader();
+        lector.onload = (ev)=>{
+          try{
+            const wb = XLSX.read(ev.target.result, {type:'array'});
+            const hoja = wb.Sheets[wb.SheetNames[0]];
+            const filas = XLSX.utils.sheet_to_json(hoja, {header:1, defval:''});
+            if(!filas.length){ mostrarToast('El archivo está vacío','error'); return; }
+            const headers = filas[0];
+            const mapa = {};
+            for(const campo in PALABRAS_CLAVE_COLUMNAS) mapa[campo] = detectarColumna(headers, PALABRAS_CLAVE_COLUMNAS[campo]);
+            const registros = filas.slice(1).filter(fila => fila.some(v => String(v).trim() !== '')).map(fila => ({
+              nombre: mapa.nombre>=0 ? String(fila[mapa.nombre]||'').trim() : '',
+              direccion: mapa.direccion>=0 ? String(fila[mapa.direccion]||'').trim() : '',
+              ciudad: mapa.ciudad>=0 ? String(fila[mapa.ciudad]||'').trim() : '',
+              telefono: mapa.telefono>=0 ? String(fila[mapa.telefono]||'').trim() : '',
+              correo: mapa.correo>=0 ? String(fila[mapa.correo]||'').trim() : '',
+              precio: mapa.precio>=0 ? parseFloat(String(fila[mapa.precio]).replace(/[^0-9.]/g,''))||0 : 0,
+              frecuencia: mapa.frecuencia>=0 ? String(fila[mapa.frecuencia]||'').trim() : '',
+              notas: mapa.notas>=0 ? String(fila[mapa.notas]||'').trim() : ''
+            })).filter(r => r.nombre);
+
+            const zona = cuerpo.querySelector('#zona-preview');
+            zona.innerHTML = `
+              <p><strong>${registros.length}</strong> clientes detectados. Columnas encontradas: ${Object.entries(mapa).filter(([,i])=>i>=0).map(([campo])=>campo).join(', ') || 'ninguna — revisa los encabezados de tu Excel'}.</p>
+              <div class="tabla-wrap" style="max-height:280px;overflow-y:auto"><table class="tabla"><thead><tr><th>Nombre</th><th>Ciudad</th><th>Teléfono</th><th>Precio</th><th>Frecuencia</th></tr></thead>
+              <tbody>${registros.slice(0,50).map(r=>`<tr><td>${Utils.escapeHtml(r.nombre)}</td><td>${Utils.escapeHtml(r.ciudad)}</td><td>${Utils.escapeHtml(r.telefono)}</td><td class="cifra">${Utils.formatoMoneda(r.precio)}</td><td>${Utils.escapeHtml(r.frecuencia)}</td></tr>`).join('')}</tbody></table></div>
+              ${registros.length>50 ? `<p class="hint">Mostrando 50 de ${registros.length}. Se importarán todos.</p>` : ''}
+              <div class="modal__pie"><button type="button" class="btn btn-secundario" data-cerrar-modal>Cancelar</button><button type="button" class="btn btn-primary" id="btn-confirmar-importar" ${!registros.length?'disabled':''}>Importar ${registros.length} clientes</button></div>`;
+            zona.querySelector('[data-cerrar-modal]')?.addEventListener('click', cerrarModal);
+            zona.querySelector('#btn-confirmar-importar')?.addEventListener('click', async ()=>{
+              const cfg = Store.config();
+              for(const r of registros){
+                if(r.ciudad && !cfg.ciudades.includes(r.ciudad)) cfg.ciudades.push(r.ciudad);
+                if(r.frecuencia && !cfg.frecuencias.includes(r.frecuencia)) cfg.frecuencias.push(r.frecuencia);
+                await Store.guardar('clientes', { ...r, estado:'Activo', fechaCreacion: Utils.hoyISO() });
+              }
+              await Store.guardar('configuracion', cfg);
+              cerrarModal();
+              mostrarToast(`${registros.length} clientes importados correctamente`, 'exito');
+              router();
+            });
+          } catch(err){ console.error(err); mostrarToast('No se pudo leer el archivo. Verifica que sea un .xlsx válido.', 'error'); }
+        };
+        lector.readAsArrayBuffer(archivo);
+      });
+    }
+  });
+}
+</script>
+<script>
+/* ==========================================================================
+   MÓDULO: EMPLEADAS (lista + ficha detallada por empleada)
+   ========================================================================== */
+function renderEmpleadas(contenedor){
+  const empleadas = Store.datos.empleadas;
+  contenedor.innerHTML = `
+    <div class="seccion__cabecera"><h3 style="margin:0">Equipo</h3><button class="btn btn-primary" id="btn-nueva-empleada">${ICONOS.mas} Nueva empleada</button></div>
+    <div class="tabla-wrap"><table class="tabla"><thead><tr><th>Nombre</th><th>Teléfono</th><th>Casas (histórico)</th><th>Comisión + propina (histórico)</th><th>Estado</th><th></th></tr></thead>
+      <tbody>${empleadas.length ? empleadas.map(e=>{
+        const asignadas = Store.datos.limpiezas.filter(l=> Store.limpiezaVigente(l) && (l.reparto||[]).some(f=>f.empleadaId===e.id));
+        const comision = Utils.sumar(asignadas, l => (l.reparto.find(f=>f.empleadaId===e.id)?.monto)||0);
+        const propinas = Utils.sumar(asignadas.filter(l=>l.propina), l => (l.propina.distribucion.find(d=>d.empleadaId===e.id)?.monto)||0);
+        return `<tr>
+          <td><span class="tabla__link" data-ver-ficha-empleada="${e.id}">${Utils.escapeHtml(e.nombre)}</span></td>
+          <td>${Utils.escapeHtml(e.telefono||'—')}</td>
+          <td>${asignadas.length}</td>
+          <td class="cifra">${Utils.formatoMoneda(comision+propinas)}</td>
+          <td><span class="badge badge--${e.activa!==false?'exito':'gris'}">${e.activa!==false?'Activa':'Inactiva'}</span></td>
+          <td class="tabla__acciones"><button class="btn btn-fantasma btn-sm" data-editar-empleada="${e.id}">${ICONOS.editar}</button><button class="btn btn-fantasma btn-sm" data-eliminar-empleada="${e.id}">${ICONOS.eliminar}</button></td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="6" class="tabla__vacio">Aún no registras empleadas.</td></tr>`}</tbody></table></div>`;
+  contenedor.querySelector('#btn-nueva-empleada').addEventListener('click', ()=>abrirFormularioEmpleada(null, ()=>renderEmpleadas(contenedor)));
+  contenedor.querySelectorAll('[data-ver-ficha-empleada]').forEach(b=>b.addEventListener('click', ()=>abrirFichaEmpleada(b.dataset.verFichaEmpleada)));
+  contenedor.querySelectorAll('[data-editar-empleada]').forEach(b=>b.addEventListener('click', ()=>abrirFormularioEmpleada(Store.empleada(b.dataset.editarEmpleada), ()=>renderEmpleadas(contenedor))));
+  contenedor.querySelectorAll('[data-eliminar-empleada]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      confirmarAccion('¿Eliminar esta empleada? Las limpiezas ya registradas conservarán su historial.', async ()=>{
+        await Store.eliminar('empleadas', b.dataset.eliminarEmpleada);
+        mostrarToast('Empleada eliminada'); renderEmpleadas(contenedor);
+      });
+    });
+  });
+}
+
+function abrirFormularioEmpleada(empleada, alGuardar){
+  const e = empleada || { nombre:'', telefono:'', activa:true };
+  abrirModal({
+    titulo: empleada ? 'Editar empleada' : 'Nueva empleada',
+    cuerpoHtml: `
+      <form id="form-empleada">
+        <div class="campo"><label>Nombre</label><input required name="nombre" value="${Utils.escapeHtml(e.nombre)}"></div>
+        <div class="campo"><label>Teléfono</label><input name="telefono" value="${Utils.escapeHtml(e.telefono)}"></div>
+        <div class="campo"><label><input type="checkbox" name="activa" ${e.activa!==false?'checked':''} style="width:auto;margin-right:6px">Activa (aparece disponible para nuevas limpiezas)</label></div>
+        <div class="modal__pie"><button type="button" class="btn btn-secundario" data-cerrar-modal>Cancelar</button><button type="submit" class="btn btn-primary">Guardar</button></div>
+      </form>`,
+    alMontar(cuerpo){
+      cuerpo.querySelector('#form-empleada').addEventListener('submit', async (ev)=>{
+        ev.preventDefault();
+        const fd = new FormData(ev.target);
+        await Store.guardar('empleadas', { id:e.id, nombre:fd.get('nombre'), telefono:fd.get('telefono'), activa: fd.get('activa')==='on' });
+        cerrarModal(); mostrarToast(empleada?'Empleada actualizada':'Empleada creada','exito');
+        if(alGuardar) alGuardar(); else router();
+      });
+    }
+  });
+}
+
+/** Ficha completa: todas las casas realizadas + totales semana/mes/año. */
+function abrirFichaEmpleada(empleadaId){
+  const e = Store.empleada(empleadaId);
+  if(!e) return;
+  const hoy = new Date();
+  const inicioSemana = Utils.fechaISO(Utils.inicioSemana(hoy));
+  const inicioMes = Utils.fechaISO(new Date(hoy.getFullYear(),hoy.getMonth(),1));
+  const inicioAno = Utils.fechaISO(new Date(hoy.getFullYear(),0,1));
+
+  const casas = Store.datos.limpiezas.filter(l=> Store.limpiezaVigente(l) && (l.reparto||[]).some(f=>f.empleadaId===empleadaId)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  function totalGanado(l){
+    const comision = (l.reparto.find(f=>f.empleadaId===empleadaId)?.monto)||0;
+    const propina = l.propina ? (l.propina.distribucion.find(d=>d.empleadaId===empleadaId)?.monto)||0 : 0;
+    return comision+propina;
+  }
+  const totalSemana = Utils.sumar(casas.filter(l=>l.fecha>=inicioSemana), totalGanado);
+  const totalMes = Utils.sumar(casas.filter(l=>l.fecha>=inicioMes), totalGanado);
+  const totalAno = Utils.sumar(casas.filter(l=>l.fecha>=inicioAno), totalGanado);
+
+  abrirModal({
+    titulo: e.nombre, ancho:true,
+    cuerpoHtml: `
+      <div class="ficha-stats">
+        <div class="ficha-stat"><span>Esta semana</span><strong class="cifra">${Utils.formatoMoneda(totalSemana)}</strong></div>
+        <div class="ficha-stat"><span>Este mes</span><strong class="cifra">${Utils.formatoMoneda(totalMes)}</strong></div>
+        <div class="ficha-stat"><span>Este año</span><strong class="cifra">${Utils.formatoMoneda(totalAno)}</strong></div>
+      </div>
+      <div class="tarjeta__cabecera"><span class="tarjeta__titulo">Todas las casas realizadas (${casas.length})</span></div>
+      <div class="tabla-wrap"><table class="tabla"><thead><tr><th>Fecha</th><th>Cliente</th><th>Dirección</th><th>Precio</th><th>% asignado</th><th>Comisión</th><th>Propina</th><th>Total ganado</th></tr></thead>
+        <tbody>${casas.length ? casas.map(l=>{
+          const fila = l.reparto.find(f=>f.empleadaId===empleadaId);
+          const propina = l.propina ? (l.propina.distribucion.find(d=>d.empleadaId===empleadaId)?.monto)||0 : 0;
+          return `<tr><td>${Utils.formatoFechaCorta(l.fecha)}</td><td>${Utils.escapeHtml(Store.cliente(l.clienteId)?.nombre||'—')}</td><td>${Utils.escapeHtml(l.direccion||'—')}</td><td class="cifra">${Utils.formatoMoneda(l.precio)}</td><td>${fila?.porcentaje||0}%</td><td class="cifra">${Utils.formatoMoneda(fila?.monto||0)}</td><td class="cifra">${Utils.formatoMoneda(propina)}</td><td class="cifra"><strong>${Utils.formatoMoneda(totalGanado(l))}</strong></td></tr>`;
+        }).join('') : `<tr><td colspan="8" class="tabla__vacio">Sin casas registradas todavía.</td></tr>`}</tbody></table></div>
+      <div class="modal__pie"><button class="btn btn-secundario" data-cerrar-modal>Cerrar</button></div>
+    `
+  });
+}
+</script>
+<script>
+/* ==========================================================================
+   MÓDULO: LIMPIEZAS
+   El corazón del sistema: fecha, cliente, dirección, ciudad, tipo, precio,
+   pago (método esperado, estado, fecha real, cuenta), reparto flexible de
+   comisión entre N empleadas, y propina opcional independiente.
+
+   Nota de arquitectura: por el punto 7 ("nunca eliminar información"), una
+   limpieza ya no se borra — se cancela (estado="Cancelada") y se conserva
+   siempre en el historial, la nómina y los reportes la excluyen de los
+   totales igual que antes.
+   ========================================================================== */
+let _limpiezasFiltro = { texto:'', estado:'', desde:'', hasta:'' };
+
+function renderLimpiezas(contenedor){
+  let filtradas = Store.datos.limpiezas.slice().sort((a,b)=> b.fecha.localeCompare(a.fecha));
+  if(_limpiezasFiltro.texto){
+    const t = _limpiezasFiltro.texto.toLowerCase();
+    filtradas = filtradas.filter(l => (Store.cliente(l.clienteId)?.nombre||'').toLowerCase().includes(t));
+  }
+  if(_limpiezasFiltro.estado) filtradas = filtradas.filter(l=>l.estado===_limpiezasFiltro.estado);
+  if(_limpiezasFiltro.desde) filtradas = filtradas.filter(l=>l.fecha>=_limpiezasFiltro.desde);
+  if(_limpiezasFiltro.hasta) filtradas = filtradas.filter(l=>l.fecha<=_limpiezasFiltro.hasta);
+
+  contenedor.innerHTML = `
+    <div class="seccion__cabecera">
+      <div class="barra-filtros">
+        <div class="buscador">${ICONOS.buscar}<input type="text" id="f-texto" placeholder="Buscar por cliente..." value="${Utils.escapeHtml(_limpiezasFiltro.texto)}"></div>
+        <select id="f-estado"><option value="">Todos los estados</option>${ESTADOS_LIMPIEZA.map(e=>`<option ${e===_limpiezasFiltro.estado?'selected':''}>${e}</option>`).join('')}</select>
+        <input type="date" id="f-desde" value="${_limpiezasFiltro.desde}"> <input type="date" id="f-hasta" value="${_limpiezasFiltro.hasta}">
+      </div>
+      <button class="btn btn-primary" id="btn-nueva-limpieza">${ICONOS.mas} Registrar limpieza</button>
+    </div>
+    <div class="tabla-wrap"><table class="tabla"><thead><tr><th>Fecha</th><th>Cliente</th><th>Ciudad</th><th>Precio</th><th>Empleadas</th><th>Comisión</th><th>Propina</th><th>Estado</th><th>Pago</th><th></th></tr></thead>
+      <tbody>${filtradas.length ? filtradas.map(l=>{
+        const cliente = Store.cliente(l.clienteId);
+        const nombresEmp = (l.reparto||[]).map(f=>`${Store.empleada(f.empleadaId)?.nombre||'—'} (${f.porcentaje}%)`).join(', ') || '—';
+        return `<tr>
+          <td>${Utils.formatoFechaCorta(l.fecha)}</td>
+          <td>${Utils.escapeHtml(cliente?.nombre||'Cliente eliminado')}</td>
+          <td>${Utils.escapeHtml(l.ciudad||'—')}</td>
+          <td class="cifra">${Utils.formatoMoneda(l.precio)}</td>
+          <td>${Utils.escapeHtml(nombresEmp)}</td>
+          <td class="cifra">${Utils.formatoMoneda(l.comisionTotal)}</td>
+          <td class="cifra">${l.propina?Utils.formatoMoneda(l.propina.monto):'—'}</td>
+          <td><span class="badge badge--${Utils.colorEstadoLimpieza(l.estado)}">${l.estado}</span></td>
+          <td><span class="badge badge--${Utils.colorEstadoPago(l.estadoPago)}">${l.estadoPago}</span></td>
+          <td class="tabla__acciones">
+            <button class="btn btn-fantasma btn-sm" data-editar-limpieza="${l.id}">${ICONOS.editar}</button>
+            ${l.estado!=='Cancelada' ? `<button class="btn btn-fantasma btn-sm" data-cancelar-limpieza="${l.id}">${ICONOS.eliminar}</button>` : ''}
+          </td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="10" class="tabla__vacio">No hay limpiezas registradas con estos filtros.</td></tr>`}</tbody></table></div>`;
+
+  contenedor.querySelector('#f-texto').addEventListener('input', Utils.debounce(e=>{_limpiezasFiltro.texto=e.target.value; renderLimpiezas(contenedor);},200));
+  contenedor.querySelector('#f-estado').addEventListener('change', e=>{_limpiezasFiltro.estado=e.target.value; renderLimpiezas(contenedor);});
+  contenedor.querySelector('#f-desde').addEventListener('change', e=>{_limpiezasFiltro.desde=e.target.value; renderLimpiezas(contenedor);});
+  contenedor.querySelector('#f-hasta').addEventListener('change', e=>{_limpiezasFiltro.hasta=e.target.value; renderLimpiezas(contenedor);});
+  contenedor.querySelector('#btn-nueva-limpieza').addEventListener('click', ()=>abrirFormularioLimpieza());
+  contenedor.querySelectorAll('[data-editar-limpieza]').forEach(b=>b.addEventListener('click', ()=>abrirFormularioLimpieza(Store.limpieza(b.dataset.editarLimpieza))));
+  contenedor.querySelectorAll('[data-cancelar-limpieza]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      confirmarAccion('¿Cancelar esta limpieza? Se conserva en el historial pero deja de contar en facturación, comisiones y nómina.', async ()=>{
+        const l = Store.limpieza(b.dataset.cancelarLimpieza);
+        l.estado = 'Cancelada';
+        await Store.guardar('limpiezas', l);
+        mostrarToast('Limpieza cancelada');
+        renderLimpiezas(contenedor);
+      });
+    });
+  });
+}
+</script>
+<script>
+/* ---- Formulario de limpieza: reparto flexible + propina independiente ---- */
+function abrirFormularioLimpieza(limpieza, fechaPrefijada){
+  const cfg = Store.config();
+  if(!Store.datos.clientes.length){ mostrarToast('Primero registra al menos un cliente','error'); return; }
+  if(!Store.empleadasActivas().length){ mostrarToast('Primero registra al menos una empleada activa','error'); return; }
+
+  const l = limpieza || {
+    clienteId:Store.datos.clientes[0].id, fecha:fechaPrefijada||Utils.hoyISO(),
+    direccion:'', ciudad:'', tipoLimpieza:cfg.tiposLimpieza[0]||'', precio:'',
+    metodoPagoEsperado:cfg.metodosPago[0]||'', estadoPago:'Pendiente', fechaPagoReal:'', cuenta:cfg.cuentas[0]||'',
+    notas:'', estado:'Programada', reparto:[], propina:null
+  };
+  if(!limpieza){ const cli = Store.cliente(l.clienteId); l.direccion = cli?.direccion||''; l.ciudad = cli?.ciudad||''; l.precio = cli?.precio||''; }
+
+  // ---- estado local del formulario (vive solo mientras el modal está abierto) ----
+  const estado = {
+    filas: (l.reparto||[]).map(f=>({empleadaId:f.empleadaId, porcentaje:f.porcentaje})),
+    propina: l.propina ? { ...l.propina, distribucionManual: Object.fromEntries((l.propina.distribucion||[]).map(d=>[d.empleadaId,d.monto])) }
+                        : { monto:'', metodoPago:cfg.metodosPago[0]||'', fecha:Utils.hoyISO(), notas:'', estado:'Prometida', modoReparto:'automatico', distribucionManual:{} }
+  };
+  if(!estado.filas.length) estado.filas.push({ empleadaId:'', porcentaje:100 });
+
+  abrirModal({
+    titulo: limpieza ? 'Editar limpieza' : 'Registrar limpieza', ancho:true,
+    cuerpoHtml: `
+      <form id="form-limpieza">
+        <div class="campo-fila">
+          <div class="campo"><label>Cliente</label><select name="clienteId">${Store.datos.clientes.map(c=>`<option value="${c.id}" ${c.id===l.clienteId?'selected':''}>${Utils.escapeHtml(c.nombre)}</option>`).join('')}</select></div>
+          <div class="campo"><label>Fecha</label><input required type="date" name="fecha" value="${l.fecha}"></div>
+        </div>
+        <div class="campo-fila">
+          <div class="campo"><label>Dirección</label><input name="direccion" value="${Utils.escapeHtml(l.direccion)}"></div>
+          <div class="campo"><label>Ciudad</label><input name="ciudad" value="${Utils.escapeHtml(l.ciudad)}" list="lista-ciudades-l"><datalist id="lista-ciudades-l">${cfg.ciudades.map(x=>`<option value="${x}">`).join('')}</datalist></div>
+        </div>
+        <div class="campo-fila">
+          <div class="campo"><label>Tipo de limpieza</label><select name="tipoLimpieza">${cfg.tiposLimpieza.map(t=>`<option ${t===l.tipoLimpieza?'selected':''}>${t}</option>`).join('')}</select></div>
+          <div class="campo"><label>Precio</label><input required type="number" step="0.01" name="precio" value="${l.precio}"></div>
+        </div>
+
+        <div class="campo"><label>Empleadas asignadas y reparto de comisión</label>
+          <div id="filas-reparto"></div>
+          <button type="button" class="btn btn-secundario btn-sm" id="btn-agregar-fila">${ICONOS.mas} Agregar empleada</button>
+        </div>
+
+        <div class="propina-caja" id="caja-propina"></div>
+
+        <div class="campo-fila3">
+          <div class="campo"><label>Método de pago esperado</label><select name="metodoPagoEsperado">${cfg.metodosPago.map(m=>`<option ${m===l.metodoPagoEsperado?'selected':''}>${m}</option>`).join('')}</select></div>
+          <div class="campo"><label>Estado del pago</label><select name="estadoPago">${ESTADOS_PAGO.map(e=>`<option ${e===l.estadoPago?'selected':''}>${e}</option>`).join('')}</select></div>
+          <div class="campo"><label>Estado de la limpieza</label><select name="estado">${ESTADOS_LIMPIEZA.map(e=>`<option ${e===l.estado?'selected':''}>${e}</option>`).join('')}</select></div>
+        </div>
+        <div class="campo-fila">
+          <div class="campo"><label>Fecha real de pago</label><input type="date" name="fechaPagoReal" value="${l.fechaPagoReal||''}"></div>
+          <div class="campo"><label>Cuenta donde ingresó el dinero</label><select name="cuenta"><option value="">—</option>${cfg.cuentas.map(c=>`<option ${c===l.cuenta?'selected':''}>${c}</option>`).join('')}</select></div>
+        </div>
+        <div class="campo"><label>Notas</label><textarea name="notas" rows="2">${Utils.escapeHtml(l.notas)}</textarea></div>
+
+        <div class="modal__pie">
+          <button type="button" class="btn btn-secundario" data-cerrar-modal>Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar limpieza</button>
+        </div>
+      </form>
+    `,
+    alMontar(cuerpo){
+      // Autocompletar dirección/ciudad/precio al cambiar de cliente (solo si es nueva)
+      cuerpo.querySelector('[name="clienteId"]').addEventListener('change', ()=>{
+        if(limpieza) return;
+        const cli = Store.cliente(cuerpo.querySelector('[name="clienteId"]').value);
+        if(cli){ cuerpo.querySelector('[name="direccion"]').value = cli.direccion||''; cuerpo.querySelector('[name="ciudad"]').value = cli.ciudad||''; cuerpo.querySelector('[name="precio"]').value = cli.precio||''; }
+        recalcularTodo(cuerpo, estado, cfg);
+      });
+      cuerpo.querySelector('[name="precio"]').addEventListener('input', ()=> recalcularTodo(cuerpo, estado, cfg));
+      cuerpo.querySelector('#btn-agregar-fila').addEventListener('click', ()=>{
+        estado.filas.push({ empleadaId:'', porcentaje:0 });
+        pintarFilasReparto(cuerpo, estado, cfg);
+      });
+
+      pintarFilasReparto(cuerpo, estado, cfg);
+      pintarPropina(cuerpo, estado, cfg);
+
+      cuerpo.querySelector('#form-limpieza').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const validacionReparto = Store.validarReparto(estado.filas);
+        if(!validacionReparto.ok){ mostrarToast(validacionReparto.mensaje, 'error'); return; }
+        const empleadaIds = estado.filas.map(f=>f.empleadaId);
+        const propinaFinal = Number(estado.propina.monto)>0 ? { ...estado.propina } : null;
+        const validacionPropina = Store.validarPropina(propinaFinal, empleadaIds);
+        if(!validacionPropina.ok){ mostrarToast(validacionPropina.mensaje, 'error'); return; }
+
+        const fd = new FormData(e.target);
+        const datos = {
+          id: l.id, clienteId: fd.get('clienteId'), fecha: fd.get('fecha'),
+          direccion: fd.get('direccion'), ciudad: fd.get('ciudad'), tipoLimpieza: fd.get('tipoLimpieza'),
+          precio: parseFloat(fd.get('precio'))||0, metodoPagoEsperado: fd.get('metodoPagoEsperado'),
+          estadoPago: fd.get('estadoPago'), fechaPagoReal: fd.get('fechaPagoReal'), cuenta: fd.get('cuenta'),
+          estado: fd.get('estado'), notas: fd.get('notas'),
+          reparto: estado.filas.map(f=>({ empleadaId:f.empleadaId, porcentaje:Number(f.porcentaje)||0 })),
+          propina: propinaFinal
+        };
+        if(datos.ciudad && !cfg.ciudades.includes(datos.ciudad)){ cfg.ciudades.push(datos.ciudad); await Store.guardar('configuracion', cfg); }
+        await Store.guardarLimpieza(datos);
+        cerrarModal();
+        mostrarToast(limpieza ? 'Limpieza actualizada' : 'Limpieza registrada', 'exito');
+        router();
+      });
+    }
+  });
+}
+
+function recalcularTodo(cuerpo, estado, cfg){ actualizarMontosReparto(cuerpo, estado, cfg); pintarPropina(cuerpo, estado, cfg); }
+</script>
+<script>
+/* ---- Filas dinámicas de reparto de comisión ---- */
+function pintarFilasReparto(cuerpo, estado, cfg){
+  const cont = cuerpo.querySelector('#filas-reparto');
+  const activas = Store.empleadasActivas();
+  cont.innerHTML = `
+    <div class="reparto">
+      ${estado.filas.map((f,i)=>`
+        <div class="reparto__fila">
+          <select data-fila-empleada="${i}">
+            <option value="">Selecciona empleada...</option>
+            ${activas.map(e=>`<option value="${e.id}" ${e.id===f.empleadaId?'selected':''}>${Utils.escapeHtml(e.nombre)}</option>`).join('')}
+          </select>
+          <input type="number" min="0" max="100" step="0.5" data-fila-porcentaje="${i}" value="${f.porcentaje}" placeholder="%">
+          <span class="reparto__monto" data-monto-fila="${i}">$0.00</span>
+          <button type="button" class="reparto__quitar" data-fila-quitar="${i}" title="Quitar">${ICONOS.cerrar}</button>
+        </div>
+      `).join('')}
+      <div class="reparto__resumen"><span id="reparto-resumen" class="hint">—</span></div>
+    </div>
+  `;
+  cont.querySelectorAll('[data-fila-empleada]').forEach(sel=>{
+    sel.addEventListener('change', ()=>{ estado.filas[+sel.dataset.filaEmpleada].empleadaId = sel.value; pintarPropina(cuerpo, estado, cfg); actualizarMontosReparto(cuerpo, estado, cfg); });
+  });
+  cont.querySelectorAll('[data-fila-porcentaje]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{ estado.filas[+inp.dataset.filaPorcentaje].porcentaje = inp.value; actualizarMontosReparto(cuerpo, estado, cfg); });
+  });
+  cont.querySelectorAll('[data-fila-quitar]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ estado.filas.splice(+btn.dataset.filaQuitar,1); pintarFilasReparto(cuerpo, estado, cfg); pintarPropina(cuerpo, estado, cfg); });
+  });
+  actualizarMontosReparto(cuerpo, estado, cfg);
+}
+
+function actualizarMontosReparto(cuerpo, estado, cfg){
+  const precio = parseFloat(cuerpo.querySelector('[name="precio"]')?.value)||0;
+  const { pool, filasConMonto } = Store.calcularReparto(precio, cfg.porcentajeComision, estado.filas);
+  filasConMonto.forEach((f,i)=>{ const span = cuerpo.querySelector(`[data-monto-fila="${i}"]`); if(span) span.textContent = Utils.formatoMoneda(f.monto); });
+  const validacion = Store.validarReparto(estado.filas);
+  const resumenEl = cuerpo.querySelector('#reparto-resumen');
+  if(resumenEl){
+    resumenEl.textContent = `Comisión total: ${Utils.formatoMoneda(pool)} (${cfg.porcentajeComision}%) — ${validacion.mensaje}`;
+    resumenEl.className = validacion.ok ? 'hint hint--ok' : 'hint hint--error';
+  }
+  actualizarDistribucionPropinaAuto(cuerpo, estado);
+}
+</script>
+<script>
+/* ---- Sección de propina: independiente de la comisión, con reparto propio ---- */
+function pintarPropina(cuerpo, estado, cfg){
+  const caja = cuerpo.querySelector('#caja-propina');
+  const empleadaIds = estado.filas.map(f=>f.empleadaId).filter(Boolean);
+  caja.innerHTML = `
+    <div class="tarjeta__cabecera" style="margin-bottom:var(--space-3)"><span class="tarjeta__titulo">💵 Propina (no es ingreso de la empresa)</span></div>
+    <div class="campo-fila3">
+      <div class="campo"><label>Monto de la propina</label><input type="number" min="0" step="0.01" id="propina-monto" value="${estado.propina.monto}"></div>
+      <div class="campo"><label>Método de pago</label><select id="propina-metodo">${cfg.metodosPago.map(m=>`<option ${m===estado.propina.metodoPago?'selected':''}>${m}</option>`).join('')}</select></div>
+      <div class="campo"><label>Fecha</label><input type="date" id="propina-fecha" value="${estado.propina.fecha}"></div>
+    </div>
+    <div class="campo"><label>Estado de la propina</label><select id="propina-estado">${ESTADOS_PROPINA.map(s=>`<option ${s===estado.propina.estado?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="campo"><label>Notas</label><input id="propina-notas" value="${Utils.escapeHtml(estado.propina.notas)}"></div>
+    <div class="propina-radios">
+      <label><input type="radio" name="modo-propina" value="automatico" ${estado.propina.modoReparto==='automatico'?'checked':''}> Reparto automático (partes iguales)</label>
+      <label><input type="radio" name="modo-propina" value="personalizado" ${estado.propina.modoReparto==='personalizado'?'checked':''}> Reparto personalizado</label>
+    </div>
+    <div id="propina-distribucion"></div>
+  `;
+  caja.querySelector('#propina-monto').addEventListener('input', (e)=>{ estado.propina.monto = e.target.value; actualizarDistribucionPropinaAuto(cuerpo, estado); });
+  caja.querySelector('#propina-metodo').addEventListener('change', e=> estado.propina.metodoPago = e.target.value);
+  caja.querySelector('#propina-fecha').addEventListener('change', e=> estado.propina.fecha = e.target.value);
+  caja.querySelector('#propina-estado').addEventListener('change', e=> estado.propina.estado = e.target.value);
+  caja.querySelector('#propina-notas').addEventListener('input', e=> estado.propina.notas = e.target.value);
+  caja.querySelectorAll('[name="modo-propina"]').forEach(r=> r.addEventListener('change', ()=>{ estado.propina.modoReparto = r.value; pintarDistribucionPropina(cuerpo, estado, empleadaIds); }));
+
+  pintarDistribucionPropina(cuerpo, estado, empleadaIds);
+}
+
+function pintarDistribucionPropina(cuerpo, estado, empleadaIds){
+  const cont = cuerpo.querySelector('#propina-distribucion');
+  if(!empleadaIds.length){ cont.innerHTML = '<p class="hint">Agrega empleadas arriba para poder repartir la propina.</p>'; return; }
+  if(estado.propina.modoReparto==='automatico'){
+    cont.innerHTML = `<p class="hint" id="propina-auto-detalle"></p>`;
+    actualizarDistribucionPropinaAuto(cuerpo, estado);
+    return;
+  }
+  // Personalizado: una fila editable por empleada, con validación de suma en vivo
+  cont.innerHTML = `
+    <div class="reparto">
+      ${empleadaIds.map(id=>`
+        <div class="reparto__fila" style="grid-template-columns:1fr 120px">
+          <span>${Utils.escapeHtml(Store.empleada(id)?.nombre||'—')}</span>
+          <input type="number" min="0" step="0.01" data-propina-manual="${id}" value="${estado.propina.distribucionManual[id]||''}" placeholder="$0.00">
+        </div>
+      `).join('')}
+      <div class="reparto__resumen"><span id="propina-suma-resumen" class="hint">—</span></div>
+    </div>`;
+  cont.querySelectorAll('[data-propina-manual]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{ estado.propina.distribucionManual[inp.dataset.propinaManual] = inp.value; actualizarResumenPropinaManual(cuerpo, estado); });
+  });
+  actualizarResumenPropinaManual(cuerpo, estado);
+}
+
+function actualizarResumenPropinaManual(cuerpo, estado){
+  const el = cuerpo.querySelector('#propina-suma-resumen'); if(!el) return;
+  const suma = Utils.sumar(Object.values(estado.propina.distribucionManual), v=>Number(v)||0);
+  const total = Number(estado.propina.monto)||0;
+  const diff = +(total-suma).toFixed(2);
+  el.textContent = Math.abs(diff)<=0.01 ? `✓ Reparte exactamente ${Utils.formatoMoneda(total)}` : (diff>0 ? `Falta repartir ${Utils.formatoMoneda(diff)}` : `Sobra ${Utils.formatoMoneda(Math.abs(diff))} — ajusta los montos`);
+  el.className = Math.abs(diff)<=0.01 ? 'hint hint--ok' : 'hint hint--error';
+}
+
+/** Recalcula solo el texto informativo del reparto automático (no reconstruye inputs, para no robar el foco mientras se escribe el monto). */
+function actualizarDistribucionPropinaAuto(cuerpo, estado){
+  if(estado.propina.modoReparto!=='automatico') return;
+  const el = cuerpo.querySelector('#propina-auto-detalle'); if(!el) return;
+  const empleadaIds = estado.filas.map(f=>f.empleadaId).filter(Boolean);
+  if(!empleadaIds.length || !Number(estado.propina.monto)){ el.textContent = 'Escribe el monto de la propina para ver el reparto.'; return; }
+  const dist = Store.calcularDistribucionPropina(estado.propina.monto, 'automatico', empleadaIds, {});
+  el.textContent = dist.map(d=>`${Store.empleada(d.empleadaId)?.nombre||'—'}: ${Utils.formatoMoneda(d.monto)}`).join(' · ');
+}
+</script>
+<script>
+/* ==========================================================================
+   MÓDULO: NÓMINA (100% generada, nunca escrita a mano)
+   Agrupa automáticamente Lunes→Sábado. Los domingos no forman parte de
+   ninguna semana de nómina. Lo único que se registra manualmente es el
+   pago real a cada empleada (monto, fecha) sobre el total ya calculado.
+   ========================================================================== */
+let _nominaSemanaActual = null;
+
+function renderNomina(contenedor){
+  const semanas = Store.semanasConDatos();
+  const semanaHoy = Utils.fechaISO(Utils.lunesDeSemana(new Date()) || Utils.inicioSemana(new Date()));
+  if(!semanas.includes(semanaHoy)) semanas.unshift(semanaHoy);
+  semanas.sort().reverse();
+  if(!_nominaSemanaActual || !semanas.includes(_nominaSemanaActual)) _nominaSemanaActual = semanas[0];
+
+  const lunes = new Date(_nominaSemanaActual+'T00:00:00');
+  const sabado = new Date(lunes); sabado.setDate(lunes.getDate()+5);
+  const filas = Store.nominaDeSemana(_nominaSemanaActual);
+  const totalNomina = Utils.sumar(filas, f=>f.totalAPagar);
+  const totalPagado = Utils.sumar(filas, f=>f.montoPagado);
+
+  contenedor.innerHTML = `
+    <div class="seccion__cabecera">
+      <div class="barra-filtros">
+        <select id="sel-semana">${semanas.map(s=>{
+          const lu = new Date(s+'T00:00:00'); const sa = new Date(lu); sa.setDate(lu.getDate()+5);
+          return `<option value="${s}" ${s===_nominaSemanaActual?'selected':''}>Semana del ${Utils.formatoFechaCorta(s)} al ${Utils.formatoFechaCorta(Utils.fechaISO(sa))}</option>`;
+        }).join('')}</select>
+      </div>
+      <div style="display:flex;gap:var(--space-3)">
+        <div class="kpi" style="padding:10px 18px"><div class="kpi__etiqueta">Total nómina</div><div class="kpi__valor cifra">${Utils.formatoMoneda(totalNomina)}</div></div>
+        <div class="kpi kpi--exito" style="padding:10px 18px"><div class="kpi__etiqueta">Ya pagado</div><div class="kpi__valor cifra">${Utils.formatoMoneda(totalPagado)}</div></div>
+      </div>
+    </div>
+    <p class="hint">Semana laboral: lunes ${Utils.formatoFechaCorta(_nominaSemanaActual)} a sábado ${Utils.formatoFechaCorta(Utils.fechaISO(sabado))}. Los domingos no se incluyen en la nómina.</p>
+    <div class="tabla-wrap"><table class="tabla"><thead><tr><th>Empleada</th><th>Casas</th><th>Monto vendido</th><th>Comisión</th><th>Propinas</th><th>Total a pagar</th><th>Pagado</th><th>Saldo</th><th>Estado</th><th></th></tr></thead>
+      <tbody>${filas.length ? filas.map(f=>`
+        <tr>
+          <td><span class="tabla__link" data-ver-ficha-empleada="${f.empleadaId}">${Utils.escapeHtml(Store.empleada(f.empleadaId)?.nombre||'Empleada eliminada')}</span></td>
+          <td>${f.casas}</td>
+          <td class="cifra">${Utils.formatoMoneda(f.montoVendido)}</td>
+          <td class="cifra">${Utils.formatoMoneda(f.comision)}</td>
+          <td class="cifra">${Utils.formatoMoneda(f.propinas)}</td>
+          <td class="cifra"><strong>${Utils.formatoMoneda(f.totalAPagar)}</strong></td>
+          <td class="cifra">${Utils.formatoMoneda(f.montoPagado)}</td>
+          <td class="cifra">${Utils.formatoMoneda(f.saldoPendiente)}</td>
+          <td><span class="badge badge--${f.estado==='Pagado'?'exito':f.estado==='Pago parcial'?'dorado':'pendiente'}">${f.estado}</span></td>
+          <td class="tabla__acciones"><button class="btn btn-secundario btn-sm" data-registrar-pago="${f.empleadaId}">Registrar pago</button></td>
+        </tr>`).join('') : `<tr><td colspan="10" class="tabla__vacio">No hay limpiezas en esta semana.</td></tr>`}
+      </tbody></table></div>`;
+
+  contenedor.querySelector('#sel-semana').addEventListener('change', e=>{ _nominaSemanaActual = e.target.value; renderNomina(contenedor); });
+  contenedor.querySelectorAll('[data-ver-ficha-empleada]').forEach(b=>b.addEventListener('click', ()=>abrirFichaEmpleada(b.dataset.verFichaEmpleada)));
+  contenedor.querySelectorAll('[data-registrar-pago]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const fila = filas.find(f=>f.empleadaId===b.dataset.registrarPago);
+      abrirModalPagoNomina(fila, _nominaSemanaActual, ()=>renderNomina(contenedor));
+    });
+  });
+}
+
+function abrirModalPagoNomina(fila, semanaISO, alGuardar){
+  abrirModal({
+    titulo: `Registrar pago — ${Store.empleada(fila.empleadaId)?.nombre||''}`,
+    cuerpoHtml: `
+      <p class="hint">Total a pagar esta semana: <strong class="cifra">${Utils.formatoMoneda(fila.totalAPagar)}</strong> (comisión ${Utils.formatoMoneda(fila.comision)} + propinas ${Utils.formatoMoneda(fila.propinas)})</p>
+      <form id="form-pago-nomina">
+        <div class="campo"><label>Monto pagado</label><input required type="number" step="0.01" name="montoPagado" value="${fila.montoPagado||fila.totalAPagar}"></div>
+        <div class="campo"><label>Fecha de pago</label><input required type="date" name="fechaPago" value="${fila.fechaPago||Utils.hoyISO()}"></div>
+        <div class="campo"><label>Notas</label><input name="notas" value="${Utils.escapeHtml(fila.notas||'')}"></div>
+        <div class="modal__pie"><button type="button" class="btn btn-secundario" data-cerrar-modal>Cancelar</button><button type="submit" class="btn btn-primary">Guardar pago</button></div>
+      </form>`,
+    alMontar(cuerpo){
+      cuerpo.querySelector('#form-pago-nomina').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        await Store.registrarPagoNomina(semanaISO, fila.empleadaId, fd.get('montoPagado'), fd.get('fechaPago'), fd.get('notas'));
+        cerrarModal(); mostrarToast('Pago de nómina registrado','exito');
+        if(alGuardar) alGuardar(); else router();
+      });
+    }
+  });
+}
+</script>
+<script>
+/* ==========================================================================
+   MÓDULO: PROPINAS
+   Vista independiente de todas las propinas registradas (la captura ocurre
+   dentro del formulario de Limpiezas, para no romper el flujo de "menos de
+   un minuto"). Aquí se controla su estado: Prometida → Recibida → Pagada
+   a la empleada. Nunca se suman a facturación, comisión o utilidad.
+   ========================================================================== */
+let _propinasFiltro = { estado:'' };
+const SECUENCIA_PROPINA = ['Prometida','Recibida','Pagada a la empleada'];
+
+function renderPropinas(contenedor){
+  let propinas = Store.todasLasPropinas();
+  if(_propinasFiltro.estado) propinas = propinas.filter(p=>p.estado===_propinasFiltro.estado);
+  propinas.sort((a,b)=> b.fecha.localeCompare(a.fecha));
+
+  const totales = {};
+  SECUENCIA_PROPINA.forEach(s=> totales[s] = Utils.sumar(Store.todasLasPropinas().filter(p=>p.estado===s), p=>p.monto));
+
+  contenedor.innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi kpi--dorado"><div class="kpi__etiqueta">Prometidas (aún no llegan)</div><div class="kpi__valor cifra">${Utils.formatoMoneda(totales['Prometida'])}</div></div>
+      <div class="kpi kpi--info"><div class="kpi__etiqueta">Recibidas (por entregar)</div><div class="kpi__valor cifra">${Utils.formatoMoneda(totales['Recibida'])}</div></div>
+      <div class="kpi kpi--exito"><div class="kpi__etiqueta">Pagadas a la empleada</div><div class="kpi__valor cifra">${Utils.formatoMoneda(totales['Pagada a la empleada'])}</div></div>
+    </div>
+    <div class="seccion__cabecera">
+      <div class="barra-filtros"><select id="f-estado"><option value="">Todos los estados</option>${SECUENCIA_PROPINA.map(s=>`<option ${s===_propinasFiltro.estado?'selected':''}>${s}</option>`).join('')}</select></div>
+      <button class="btn btn-secundario" id="btn-exportar-propinas">${ICONOS.bajar} Exportar CSV</button>
+    </div>
+    <div class="tabla-wrap"><table class="tabla"><thead><tr><th>Fecha</th><th>Cliente</th><th>Monto</th><th>Método</th><th>Reparto</th><th>Estado</th><th></th></tr></thead>
+      <tbody>${propinas.length ? propinas.map(p=>`
+        <tr>
+          <td>${Utils.formatoFechaCorta(p.fecha)}</td>
+          <td>${Utils.escapeHtml(Store.cliente(p.limpieza.clienteId)?.nombre||'—')}</td>
+          <td class="cifra">${Utils.formatoMoneda(p.monto)}</td>
+          <td>${p.metodoPago}</td>
+          <td>${(p.distribucion||[]).map(d=>`${Store.empleada(d.empleadaId)?.nombre||'—'}: ${Utils.formatoMoneda(d.monto)}`).join(', ')}</td>
+          <td><span class="badge badge--${Utils.colorEstadoPropina(p.estado)}">${p.estado}</span></td>
+          <td class="tabla__acciones">${p.estado!==SECUENCIA_PROPINA[SECUENCIA_PROPINA.length-1] ? `<button class="btn btn-secundario btn-sm" data-avanzar-propina="${p.limpieza.id}">Avanzar →</button>` : ''}</td>
+        </tr>`).join('') : `<tr><td colspan="7" class="tabla__vacio">No hay propinas registradas.</td></tr>`}
+      </tbody></table></div>`;
+
+  contenedor.querySelector('#f-estado').addEventListener('change', e=>{_propinasFiltro.estado=e.target.value; renderPropinas(contenedor);});
+  contenedor.querySelector('#btn-exportar-propinas').addEventListener('click', ()=>{
+    Utils.exportarCSV('propinas', ['Fecha','Cliente','Monto','Metodo','Estado'], propinas.map(p=>[p.fecha, Store.cliente(p.limpieza.clienteId)?.nombre||'', p.monto, p.metodoPago, p.estado]));
+  });
+  contenedor.querySelectorAll('[data-avanzar-propina]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const l = Store.limpieza(btn.dataset.avanzarPropina);
+      const idx = SECUENCIA_PROPINA.indexOf(l.propina.estado);
+      l.propina.estado = SECUENCIA_PROPINA[Math.min(idx+1, SECUENCIA_PROPINA.length-1)];
+      await Store.guardar('limpiezas', l);
+      renderPropinas(contenedor);
+    });
+  });
+}
+</script>
+<script>
+/* ==========================================================================
+   MÓDULO: INGRESOS (dinero de clientes ya cobrado — las propinas NO cuentan aquí)
+   ========================================================================== */
+let _ingresosFiltro = { desde:'', hasta:'' };
+function renderIngresos(contenedor){
+  const ESTADOS_RECIBIDO = ['Pagado','Cheque depositado'];
+  let limpiezas = Store.datos.limpiezas.filter(l=>Store.limpiezaVigente(l) && ESTADOS_RECIBIDO.includes(l.estadoPago));
+  if(_ingresosFiltro.desde) limpiezas = limpiezas.filter(l=>(l.fechaPagoReal||l.fecha)>=_ingresosFiltro.desde);
+  if(_ingresosFiltro.hasta) limpiezas = limpiezas.filter(l=>(l.fechaPagoReal||l.fecha)<=_ingresosFiltro.hasta);
+  limpiezas.sort((a,b)=>(b.fechaPagoReal||b.fecha).localeCompare(a.fechaPagoReal||a.fecha));
+  const total = Utils.sumar(limpiezas, l=>l.precio);
+  const porMetodo = {}; limpiezas.forEach(l=>{ porMetodo[l.metodoPagoEsperado] = (porMetodo[l.metodoPagoEsperado]||0)+l.precio; });
+
+  contenedor.innerHTML = `
+    <div class="seccion__cabecera">
+      <div class="barra-filtros"><label class="hint">Desde <input type="date" id="f-desde" value="${_ingresosFiltro.desde}"></label><label class="hint">Hasta <input type="date" id="f-hasta" value="${_ingresosFiltro.hasta}"></label></div>
+      <div class="kpi" style="padding:12px 20px"><div class="kpi__etiqueta">Total recibido</div><div class="kpi__valor cifra">${Utils.formatoMoneda(total)}</div></div>
+    </div>
+    <div class="dashboard-fila" style="margin-bottom:var(--space-5)">
+      <div class="tarjeta"><div class="tarjeta__cabecera"><span class="tarjeta__titulo">Detalle de ingresos</span></div>
+        <div class="tabla-wrap"><table class="tabla"><thead><tr><th>Fecha de pago</th><th>Cliente</th><th>Método</th><th>Cuenta</th><th>Monto</th></tr></thead>
+        <tbody>${limpiezas.length ? limpiezas.map(l=>`<tr><td>${Utils.formatoFechaCorta(l.fechaPagoReal||l.fecha)}</td><td>${Utils.escapeHtml(Store.cliente(l.clienteId)?.nombre||'—')}</td><td>${l.metodoPagoEsperado}</td><td>${Utils.escapeHtml(l.cuenta||'—')}</td><td class="cifra">${Utils.formatoMoneda(l.precio)}</td></tr>`).join('') : `<tr><td colspan="5" class="tabla__vacio">Sin ingresos en este rango.</td></tr>`}</tbody></table></div>
+      </div>
+      <div class="tarjeta"><div class="tarjeta__cabecera"><span class="tarjeta__titulo">Por método de pago</span></div>
+        ${Object.keys(porMetodo).length ? Object.entries(porMetodo).map(([m,v])=>`<div class="cheque-item"><span class="cheque-item__cliente">${m}</span><span class="cheque-item__monto cifra">${Utils.formatoMoneda(v)}</span></div>`).join('') : '<p class="hint">Sin datos.</p>'}
+      </div>
+    </div>`;
+  contenedor.querySelector('#f-desde').addEventListener('change', e=>{_ingresosFiltro.desde=e.target.value; renderIngresos(contenedor);});
+  contenedor.querySelector('#f-hasta').addEventListener('change', e=>{_ingresosFiltro.hasta=e.target.value; renderIngresos(contenedor);});
+}
+
+/* ==========================================================================
+   MÓDULO: CHEQUES (limpiezas con método esperado = Cheque)
+   ========================================================================== */
+const ETAPAS_CHEQUE = ['Cheque con empleada','Cheque recibido en oficina','Cheque depositado'];
+function renderCheques(contenedor){
+  const cheques = Store.datos.limpiezas.filter(l=>Store.limpiezaVigente(l) && l.metodoPagoEsperado==='Cheque' && l.estadoPago!=='Cancelado');
+  const columnas = ['Pendiente', ...ETAPAS_CHEQUE];
+  contenedor.innerHTML = `
+    <p class="hint" style="margin-bottom:var(--space-4)">Da clic en "Avanzar" para mover un cheque por su flujo: de la empleada → oficina → banco.</p>
+    <div class="kanban">${columnas.map(col=>{
+      const items = cheques.filter(l=>l.estadoPago===col);
+      const total = Utils.sumar(items, i=>i.precio);
+      return `<div class="kanban-col"><div class="kanban-col__titulo"><span>${col}</span><span class="cifra">${Utils.formatoMoneda(total)}</span></div>
+        ${items.map(l=>`<div class="kanban-tarjeta"><div class="kanban-tarjeta__cliente">${Utils.escapeHtml(Store.cliente(l.clienteId)?.nombre||'—')}</div><div class="kanban-tarjeta__monto cifra">${Utils.formatoMoneda(l.precio)}</div>
+          ${col!==columnas[columnas.length-1] ? `<button class="btn btn-secundario btn-sm" data-avanzar="${l.id}">Avanzar →</button>` : ''}</div>`).join('') || '<p class="hint">Vacío</p>'}
+      </div>`;
+    }).join('')}</div>`;
+  contenedor.querySelectorAll('[data-avanzar]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const l = Store.limpieza(btn.dataset.avanzar);
+      const secuencia = ['Pendiente', ...ETAPAS_CHEQUE];
+      const idx = secuencia.indexOf(l.estadoPago);
+      l.estadoPago = secuencia[Math.min(idx+1, secuencia.length-1)];
+      if(l.estadoPago==='Cheque depositado' && !l.fechaPagoReal) l.fechaPagoReal = Utils.hoyISO();
+      await Store.guardar('limpiezas', l);
+      renderCheques(contenedor);
+    });
+  });
+}
+
+/* ==========================================================================
+   MÓDULO: GASTOS (sin cambios de fondo)
+   ========================================================================== */
+let _gastosFiltro = { categoria:'' };
+function renderGastos(contenedor){
+  const cfg = Store.config();
+  let gastos = Store.datos.gastos.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  if(_gastosFiltro.categoria) gastos = gastos.filter(g=>g.categoria===_gastosFiltro.categoria);
+  const total = Utils.sumar(gastos, g=>g.monto);
+  contenedor.innerHTML = `
+    <div class="seccion__cabecera">
+      <div class="barra-filtros"><select id="f-categoria"><option value="">Todas las categorías</option>${cfg.categoriasGastos.map(c=>`<option ${c===_gastosFiltro.categoria?'selected':''}>${c}</option>`).join('')}</select><span class="hint">Total mostrado: <strong class="cifra">${Utils.formatoMoneda(total)}</strong></span></div>
+      <button class="btn btn-primary" id="btn-nuevo-gasto">${ICONOS.mas} Registrar gasto</button>
+    </div>
+    <div class="tabla-wrap"><table class="tabla"><thead><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th>Monto</th><th></th></tr></thead>
+      <tbody>${gastos.length ? gastos.map(g=>`<tr><td>${Utils.formatoFechaCorta(g.fecha)}</td><td><span class="badge badge--info">${g.categoria}</span></td><td>${Utils.escapeHtml(g.descripcion||'—')}</td><td class="cifra">${Utils.formatoMoneda(g.monto)}</td>
+      <td class="tabla__acciones"><button class="btn btn-fantasma btn-sm" data-editar-gasto="${g.id}">${ICONOS.editar}</button><button class="btn btn-fantasma btn-sm" data-eliminar-gasto="${g.id}">${ICONOS.eliminar}</button></td></tr>`).join('') : `<tr><td colspan="5" class="tabla__vacio">No hay gastos registrados.</td></tr>`}</tbody></table></div>`;
+  contenedor.querySelector('#f-categoria').addEventListener('change', e=>{_gastosFiltro.categoria=e.target.value; renderGastos(contenedor);});
+  contenedor.querySelector('#btn-nuevo-gasto').addEventListener('click', ()=>abrirFormularioGasto());
+  contenedor.querySelectorAll('[data-editar-gasto]').forEach(b=>b.addEventListener('click', ()=>abrirFormularioGasto(Store.datos.gastos.find(g=>g.id===b.dataset.editarGasto))));
+  contenedor.querySelectorAll('[data-eliminar-gasto]').forEach(b=>{
+    b.addEventListener('click', ()=>{ confirmarAccion('¿Eliminar este gasto?', async ()=>{ await Store.eliminar('gastos', b.dataset.eliminarGasto); mostrarToast('Gasto eliminado'); renderGastos(contenedor); }); });
+  });
+}
+function abrirFormularioGasto(gasto){
+  const cfg = Store.config();
+  const g = gasto || { fecha:Utils.hoyISO(), categoria:cfg.categoriasGastos[0]||'', monto:'', descripcion:'' };
+  abrirModal({
+    titulo: gasto?'Editar gasto':'Registrar gasto',
+    cuerpoHtml: `<form id="form-gasto">
+      <div class="campo-fila"><div class="campo"><label>Fecha</label><input required type="date" name="fecha" value="${g.fecha}"></div><div class="campo"><label>Categoría</label><select name="categoria">${cfg.categoriasGastos.map(c=>`<option ${c===g.categoria?'selected':''}>${c}</option>`).join('')}</select></div></div>
+      <div class="campo"><label>Monto</label><input required type="number" step="0.01" name="monto" value="${g.monto}"></div>
+      <div class="campo"><label>Descripción</label><textarea name="descripcion" rows="2">${Utils.escapeHtml(g.descripcion)}</textarea></div>
+      <div class="modal__pie"><button type="button" class="btn btn-secundario" data-cerrar-modal>Cancelar</button><button type="submit" class="btn btn-primary">Guardar</button></div>
+    </form>`,
+    alMontar(cuerpo){
+      cuerpo.querySelector('#form-gasto').addEventListener('submit', async (ev)=>{
+        ev.preventDefault(); const fd = new FormData(ev.target);
+        await Store.guardar('gastos', { id:g.id, fecha:fd.get('fecha'), categoria:fd.get('categoria'), monto:parseFloat(fd.get('monto'))||0, descripcion:fd.get('descripcion') });
+        cerrarModal(); mostrarToast(gasto?'Gasto actualizado':'Gasto registrado','exito'); router();
+      });
+    }
+  });
+}
+</script>
+<script>
+/* ==========================================================================
+   MÓDULO: CALENDARIO
+   ========================================================================== */
+let _calendarioFecha = new Date();
+function renderCalendario(contenedor){
+  const anio = _calendarioFecha.getFullYear(), mes = _calendarioFecha.getMonth();
+  const primerDia = new Date(anio, mes, 1);
+  const inicioGrid = new Date(primerDia); inicioGrid.setDate(1 - ((primerDia.getDay()+6)%7));
+  const hoyISO = Utils.hoyISO();
+  const celdas = []; for(let i=0;i<42;i++){ const d = new Date(inicioGrid); d.setDate(inicioGrid.getDate()+i); celdas.push(d); }
+
+  contenedor.innerHTML = `
+    <div class="seccion__cabecera">
+      <div class="calendario__nav"><button class="btn btn-fantasma btn-sm" id="mes-anterior">${ICONOS.flechaIzq}</button><h3 style="margin:0;text-transform:capitalize">${primerDia.toLocaleDateString('es-ES',{month:'long',year:'numeric'})}</h3><button class="btn btn-fantasma btn-sm" id="mes-siguiente">${ICONOS.flechaDer}</button></div>
+      <button class="btn btn-primary" id="btn-hoy">Hoy</button>
+    </div>
+    <div class="calendario">
+      ${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="calendario__enc">${d}</div>`).join('')}
+      ${celdas.map(d=>{
+        const iso = Utils.fechaISO(d);
+        const fueraDeMes = d.getMonth()!==mes;
+        const limpiezasDia = Store.datos.limpiezas.filter(l=>l.fecha===iso && Store.limpiezaVigente(l));
+        const total = Utils.sumar(limpiezasDia, l=>l.precio);
+        return `<div class="calendario__dia ${fueraDeMes?'calendario__dia--fuera':''} ${iso===hoyISO?'calendario__dia--hoy':''}" data-dia="${iso}">
+          <div class="calendario__num">${d.getDate()}</div>
+          ${limpiezasDia.length ? `<div class="calendario__resumen">${limpiezasDia.length} limpieza${limpiezasDia.length>1?'s':''}<span class="calendario__monto">${Utils.formatoMoneda(total)}</span></div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>`;
+  contenedor.querySelector('#mes-anterior').addEventListener('click', ()=>{ _calendarioFecha.setMonth(_calendarioFecha.getMonth()-1); renderCalendario(contenedor); });
+  contenedor.querySelector('#mes-siguiente').addEventListener('click', ()=>{ _calendarioFecha.setMonth(_calendarioFecha.getMonth()+1); renderCalendario(contenedor); });
+  contenedor.querySelector('#btn-hoy').addEventListener('click', ()=>{ _calendarioFecha = new Date(); renderCalendario(contenedor); });
+  contenedor.querySelectorAll('[data-dia]').forEach(el=> el.addEventListener('click', ()=> abrirDiaCalendario(el.dataset.dia)));
+}
+function abrirDiaCalendario(iso){
+  const limpiezasDia = Store.datos.limpiezas.filter(l=>l.fecha===iso && Store.limpiezaVigente(l));
+  abrirModal({
+    titulo: Utils.formatoFechaLarga(new Date(iso+'T00:00:00')),
+    cuerpoHtml: `
+      ${limpiezasDia.length ? `<div class="tabla-wrap"><table class="tabla"><thead><tr><th>Cliente</th><th>Tipo</th><th>Precio</th><th>Estado</th></tr></thead><tbody>
+        ${limpiezasDia.map(l=>`<tr><td>${Utils.escapeHtml(Store.cliente(l.clienteId)?.nombre||'—')}</td><td>${l.tipoLimpieza}</td><td class="cifra">${Utils.formatoMoneda(l.precio)}</td><td><span class="badge badge--${Utils.colorEstadoLimpieza(l.estado)}">${l.estado}</span></td></tr>`).join('')}
+      </tbody></table></div>` : '<p>No hay limpiezas programadas este día.</p>'}
+      <div class="modal__pie"><button class="btn btn-secundario" data-cerrar-modal>Cerrar</button><button class="btn btn-primary" id="btn-agregar-este-dia">${ICONOS.mas} Registrar limpieza este día</button></div>`,
+    alMontar(cuerpo){ cuerpo.querySelector('#btn-agregar-este-dia').addEventListener('click', ()=>{ cerrarModal(); abrirFormularioLimpieza(null, iso); }); }
+  });
+}
+</script>
+<script>
+/* ==========================================================================
+   GRÁFICOS — helper compartido para Chart.js
+   ========================================================================== */
+const _charts = {};
+function dibujarGrafico(idCanvas, config){
+  if(typeof Chart === 'undefined') return;
+  if(_charts[idCanvas]) _charts[idCanvas].destroy();
+  const el = document.getElementById(idCanvas); if(!el) return;
+  _charts[idCanvas] = new Chart(el, config);
+}
+const PALETA_GRAFICOS = ['#1F6F5C','#C08A2E','#2F6E8C','#B5792B','#9C3B34','#6B4B8A','#3F8A5D','#5C6864'];
+
+/** Genera el HTML de una tabla + botón de exportar CSV, evitando repetir
+    este bloque en cada tipo de reporte (un solo lugar que mantener). */
+function tablaExportable(id, encabezados, filas, nombreArchivo){
+  return `
+    <div class="seccion__cabecera" style="margin-bottom:var(--space-3)">
+      <span></span><button class="btn btn-secundario btn-sm" data-exportar="${id}">${ICONOS.bajar} Exportar CSV</button>
+    </div>
+    <div class="tabla-wrap"><table class="tabla"><thead><tr>${encabezados.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>${filas.length ? filas.map(f=>`<tr>${f.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${encabezados.length}" class="tabla__vacio">Sin datos.</td></tr>`}</tbody>
+    </table></div>
+    <input type="hidden" id="datos-exportar-${id}" data-encabezados='${JSON.stringify(encabezados)}' data-archivo="${nombreArchivo}">
+  `;
+}
+function activarExportacion(contenedor, filasCrudas){
+  contenedor.querySelectorAll('[data-exportar]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.exportar;
+      const meta = contenedor.querySelector(`#datos-exportar-${id}`);
+      Utils.exportarCSV(meta.dataset.archivo, JSON.parse(meta.dataset.encabezados), filasCrudas[id]);
+    });
+  });
+}
+</script>
+<script>
+/* ==========================================================================
+   MÓDULO: REPORTES
+   ========================================================================== */
+let _reporteActivo = 'semanal';
+function renderReportes(contenedor){
+  const opciones = [
+    ['semanal','Ventas por semana'], ['mensual','Ventas por mes'], ['anual','Ventas por año'],
+    ['utilidad','Utilidad'], ['gastos','Gastos por categoría'], ['nomina','Nómina (últimas semanas)'],
+    ['propinas','Propinas por mes'], ['rentables','Clientes más rentables'], ['pendientes','Clientes con pagos pendientes'],
+    ['empleadas','Producción por empleada'], ['equipos','Equipos de trabajo'],
+    ['metodo','Ingresos por método de pago'], ['ciudad','Ingresos por ciudad'], ['tipo','Ventas por tipo de limpieza'],
+  ];
+  contenedor.innerHTML = `<div class="barra-filtros"><select id="sel-reporte">${opciones.map(([v,t])=>`<option value="${v}" ${v===_reporteActivo?'selected':''}>${t}</option>`).join('')}</select></div><div id="cuerpo-reporte"></div>`;
+  contenedor.querySelector('#sel-reporte').addEventListener('change', e=>{ _reporteActivo = e.target.value; pintarReporte(contenedor); });
+  pintarReporte(contenedor);
+}
+
+function pintarReporte(contenedor){
+  const cuerpo = contenedor.querySelector('#cuerpo-reporte');
+  const hoy = new Date();
+  const filasCrudas = {};
+
+  if(['semanal','mensual','anual'].includes(_reporteActivo)){
+    let desde, hasta, etiqueta;
+    if(_reporteActivo==='semanal'){ desde = Utils.inicioSemana(hoy); hasta = new Date(desde); hasta.setDate(hasta.getDate()+6); etiqueta='esta semana'; }
+    else if(_reporteActivo==='mensual'){ desde = new Date(hoy.getFullYear(),hoy.getMonth(),1); hasta = new Date(hoy.getFullYear(),hoy.getMonth()+1,0); etiqueta='este mes'; }
+    else { desde = new Date(hoy.getFullYear(),0,1); hasta = new Date(hoy.getFullYear(),11,31); etiqueta='este año'; }
+    const dISO = Utils.fechaISO(desde), hISO = Utils.fechaISO(hasta);
+    const limpiezas = Store.limpiezasEnRango(dISO,hISO);
+    const facturacion = Utils.sumar(limpiezas, l=>l.precio);
+    cuerpo.innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi__etiqueta">Facturación ${etiqueta}</div><div class="kpi__valor cifra">${Utils.formatoMoneda(facturacion)}</div></div>
+        <div class="kpi"><div class="kpi__etiqueta">Limpiezas</div><div class="kpi__valor cifra">${limpiezas.length}</div></div>
+        <div class="kpi kpi--exito"><div class="kpi__etiqueta">Ganancia bruta</div><div class="kpi__valor cifra">${Utils.formatoMoneda(Utils.sumar(limpiezas,l=>l.gananciaEmpresa))}</div></div>
+      </div>
+      ${tablaExportable('rep', ['Fecha','Cliente','Precio'], limpiezas.map(l=>[Utils.formatoFechaCorta(l.fecha), Store.cliente(l.clienteId)?.nombre||'', Utils.formatoMoneda(l.precio)]), _reporteActivo+'_ventas')}`;
+    filasCrudas.rep = limpiezas.map(l=>[l.fecha, Store.cliente(l.clienteId)?.nombre||'', l.precio]);
+  }
+
+  else if(_reporteActivo==='utilidad'){
+    const meses = []; for(let i=5;i>=0;i--){ const d=new Date(hoy.getFullYear(),hoy.getMonth()-i,1); meses.push(Utils.fechaISO(d).slice(0,7)); }
+    const filas = meses.map(m=>{
+      const limpiezas = Store.datos.limpiezas.filter(l=>Utils.claveMes(l.fecha)===m && Store.limpiezaVigente(l));
+      const gastos = Utils.sumar(Store.datos.gastos.filter(g=>Utils.claveMes(g.fecha)===m), g=>g.monto);
+      const bruta = Utils.sumar(limpiezas, l=>l.gananciaEmpresa);
+      return { mes:m, facturacion:Utils.sumar(limpiezas,l=>l.precio), bruta, gastos, neta:bruta-gastos };
+    });
+    cuerpo.innerHTML = `<div class="tarjeta"><div class="tarjeta__cabecera"><span class="tarjeta__titulo">Utilidad — últimos 6 meses</span></div><div class="grafico-caja"><canvas id="grafico-reporte"></canvas></div></div>
+      ${tablaExportable('rep', ['Mes','Facturación','Ganancia bruta','Gastos','Utilidad neta'], filas.map(f=>[Utils.nombreMes(f.mes), Utils.formatoMoneda(f.facturacion), Utils.formatoMoneda(f.bruta), Utils.formatoMoneda(f.gastos), Utils.formatoMoneda(f.neta)]), 'utilidad')}`;
+    filasCrudas.rep = filas.map(f=>[Utils.nombreMes(f.mes), f.facturacion, f.bruta, f.gastos, f.neta]);
+    dibujarGrafico('grafico-reporte', { type:'bar', data:{ labels:filas.map(f=>Utils.nombreMes(f.mes)), datasets:[{label:'Utilidad neta', data:filas.map(f=>f.neta), backgroundColor:'#1F6F5C'}] }, options:{responsive:true,maintainAspectRatio:false} });
+  }
+
+  else if(_reporteActivo==='gastos'){
+    const grupos = {}; Store.datos.gastos.forEach(g=>{ grupos[g.categoria]=(grupos[g.categoria]||0)+g.monto; });
+    const etiquetas = Object.keys(grupos);
+    cuerpo.innerHTML = `<div class="reporte-grid">
+      <div>${tablaExportable('rep', ['Categoría','Total'], etiquetas.map(k=>[k, Utils.formatoMoneda(grupos[k])]), 'gastos_categoria')}</div>
+      <div class="tarjeta"><div class="tarjeta__cabecera"><span class="tarjeta__titulo">Distribución</span></div><div class="grafico-caja"><canvas id="grafico-reporte"></canvas></div></div>
+    </div>`;
+    filasCrudas.rep = etiquetas.map(k=>[k, grupos[k]]);
+    dibujarGrafico('grafico-reporte', { type:'bar', data:{ labels:etiquetas, datasets:[{label:'Gastos', data:etiquetas.map(k=>grupos[k]), backgroundColor:'#9C3B34'}] }, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}} });
+  }
+
+  else if(_reporteActivo==='nomina'){
+    const semanas = Store.semanasConDatos().slice(0,8);
+    const filas = semanas.map(s=>{ const f = Store.nominaDeSemana(s); return { semana:s, total:Utils.sumar(f,x=>x.totalAPagar), pagado:Utils.sumar(f,x=>x.montoPagado) }; });
+    cuerpo.innerHTML = tablaExportable('rep', ['Semana (lunes)','Total nómina','Pagado','Pendiente'], filas.map(f=>[Utils.formatoFechaCorta(f.semana), Utils.formatoMoneda(f.total), Utils.formatoMoneda(f.pagado), Utils.formatoMoneda(f.total-f.pagado)]), 'nomina_semanas');
+    filasCrudas.rep = filas.map(f=>[f.semana, f.total, f.pagado, f.total-f.pagado]);
+  }
+
+  else if(_reporteActivo==='propinas'){
+    const grupos = {};
+    Store.todasLasPropinas().forEach(p=>{ const m=Utils.claveMes(p.fecha); grupos[m] ||= {prometida:0,recibida:0,pagada:0};
+      if(p.estado==='Prometida') grupos[m].prometida += p.monto; else if(p.estado==='Recibida') grupos[m].recibida += p.monto; else grupos[m].pagada += p.monto; });
+    const meses = Object.keys(grupos).sort().reverse();
+    cuerpo.innerHTML = tablaExportable('rep', ['Mes','Prometidas','Recibidas','Pagadas a empleada'], meses.map(m=>[Utils.nombreMes(m), Utils.formatoMoneda(grupos[m].prometida), Utils.formatoMoneda(grupos[m].recibida), Utils.formatoMoneda(grupos[m].pagada)]), 'propinas_mes');
+    filasCrudas.rep = meses.map(m=>[Utils.nombreMes(m), grupos[m].prometida, grupos[m].recibida, grupos[m].pagada]);
+  }
+
+  else if(_reporteActivo==='rentables' || _reporteActivo==='pendientes'){
+    if(_reporteActivo==='rentables'){
+      const porCliente = {};
+      Store.datos.limpiezas.filter(Store.limpiezaVigente).forEach(l=>{ porCliente[l.clienteId] = (porCliente[l.clienteId]||0)+l.precio; });
+      const filas = Object.entries(porCliente).sort((a,b)=>b[1]-a[1]).slice(0,25);
+      cuerpo.innerHTML = tablaExportable('rep', ['Cliente','Facturación total'], filas.map(([id,t])=>[Store.cliente(id)?.nombre||'Cliente eliminado', Utils.formatoMoneda(t)]), 'clientes_rentables');
+      filasCrudas.rep = filas.map(([id,t])=>[Store.cliente(id)?.nombre||'', t]);
+    } else {
+      const pendientes = Store.datos.limpiezas.filter(l=>Store.limpiezaVigente(l) && l.estadoPago==='Pendiente');
+      cuerpo.innerHTML = tablaExportable('rep', ['Cliente','Fecha','Monto'], pendientes.map(l=>[Store.cliente(l.clienteId)?.nombre||'—', Utils.formatoFechaCorta(l.fecha), Utils.formatoMoneda(l.precio)]), 'clientes_pendientes');
+      filasCrudas.rep = pendientes.map(l=>[Store.cliente(l.clienteId)?.nombre||'', l.fecha, l.precio]);
+    }
+  }
+
+  else if(_reporteActivo==='empleadas'){
+    const filas = Store.datos.empleadas.map(e=>{
+      const casas = Store.datos.limpiezas.filter(l=>Store.limpiezaVigente(l) && (l.reparto||[]).some(f=>f.empleadaId===e.id));
+      const comision = Utils.sumar(casas, l=>(l.reparto.find(f=>f.empleadaId===e.id)?.monto)||0);
+      const propinas = Utils.sumar(casas.filter(l=>l.propina), l=>(l.propina.distribucion.find(d=>d.empleadaId===e.id)?.monto)||0);
+      return { nombre:e.nombre, casas:casas.length, comision, propinas, total:comision+propinas };
+    }).sort((a,b)=>b.total-a.total);
+    cuerpo.innerHTML = tablaExportable('rep', ['Empleada','Casas','Comisión','Propinas','Total'], filas.map(f=>[f.nombre, f.casas, Utils.formatoMoneda(f.comision), Utils.formatoMoneda(f.propinas), Utils.formatoMoneda(f.total)]), 'produccion_empleadas');
+    filasCrudas.rep = filas.map(f=>[f.nombre, f.casas, f.comision, f.propinas, f.total]);
+  }
+
+  else if(_reporteActivo==='equipos'){
+    const grupos = {};
+    Store.datos.limpiezas.filter(Store.limpiezaVigente).forEach(l=>{
+      const nombres = (l.reparto||[]).map(f=>Store.empleada(f.empleadaId)?.nombre||'—').sort();
+      if(!nombres.length) return;
+      const clave = nombres.join(' + ');
+      grupos[clave] ||= { casas:0, total:0 }; grupos[clave].casas++; grupos[clave].total += l.precio;
+    });
+    const filas = Object.entries(grupos).sort((a,b)=>b[1].total-a[1].total);
+    cuerpo.innerHTML = tablaExportable('rep', ['Equipo','Casas','Facturación total'], filas.map(([k,v])=>[k, v.casas, Utils.formatoMoneda(v.total)]), 'equipos');
+    filasCrudas.rep = filas.map(([k,v])=>[k, v.casas, v.total]);
+  }
+
+  else if(['metodo','ciudad','tipo'].includes(_reporteActivo)){
+    const grupos = {};
+    if(_reporteActivo==='metodo') Store.datos.limpiezas.filter(Store.limpiezaVigente).forEach(l=>{ grupos[l.metodoPagoEsperado]=(grupos[l.metodoPagoEsperado]||0)+l.precio; });
+    else if(_reporteActivo==='ciudad') Store.datos.limpiezas.filter(Store.limpiezaVigente).forEach(l=>{ const c=l.ciudad||'Sin ciudad'; grupos[c]=(grupos[c]||0)+l.precio; });
+    else Store.datos.limpiezas.filter(Store.limpiezaVigente).forEach(l=>{ grupos[l.tipoLimpieza]=(grupos[l.tipoLimpieza]||0)+l.precio; });
+    const etiquetas = Object.keys(grupos);
+    cuerpo.innerHTML = `<div class="reporte-grid">
+      <div>${tablaExportable('rep', ['Grupo','Total'], etiquetas.map(k=>[k, Utils.formatoMoneda(grupos[k])]), _reporteActivo)}</div>
+      <div class="tarjeta"><div class="tarjeta__cabecera"><span class="tarjeta__titulo">Distribución</span></div><div class="grafico-caja"><canvas id="grafico-reporte"></canvas></div></div>
+    </div>`;
+    filasCrudas.rep = etiquetas.map(k=>[k, grupos[k]]);
+    dibujarGrafico('grafico-reporte', { type:'doughnut', data:{ labels:etiquetas, datasets:[{data:etiquetas.map(k=>grupos[k]), backgroundColor:PALETA_GRAFICOS}] }, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}} });
+  }
+
+  activarExportacion(cuerpo, filasCrudas);
+}
+</script>
+<script>
+/* ==========================================================================
+   MÓDULO: DASHBOARD
+   ========================================================================== */
+function renderDashboard(contenedor){
+  const hoy = new Date();
+  const inicioSemana = Utils.inicioSemana(hoy); const finSemana = new Date(inicioSemana); finSemana.setDate(finSemana.getDate()+6);
+  const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1); const finMes = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0);
+  const inicioAno = new Date(hoy.getFullYear(),0,1), finAno = new Date(hoy.getFullYear(),11,31);
+
+  const limpiezasVigentes = Store.datos.limpiezas.filter(Store.limpiezaVigente);
+  const facturacionSemanal = Utils.sumar(Store.limpiezasEnRango(Utils.fechaISO(inicioSemana), Utils.fechaISO(finSemana)), l=>l.precio);
+  const facturacionMensual = Utils.sumar(Store.limpiezasEnRango(Utils.fechaISO(inicioMes), Utils.fechaISO(finMes)), l=>l.precio);
+  const facturacionAnual   = Utils.sumar(Store.limpiezasEnRango(Utils.fechaISO(inicioAno), Utils.fechaISO(finAno)), l=>l.precio);
+
+  const dineroRecibido  = Utils.sumar(limpiezasVigentes.filter(l=>['Pagado','Cheque depositado'].includes(l.estadoPago)), l=>l.precio);
+  const dineroPendiente = Utils.sumar(limpiezasVigentes.filter(l=>l.estadoPago==='Pendiente'), l=>l.precio);
+  const chequesPendientesArr = limpiezasVigentes.filter(l=>l.metodoPagoEsperado==='Cheque' && l.estadoPago==='Pendiente');
+  const chequesPendientes  = Utils.sumar(chequesPendientesArr, l=>l.precio);
+  const chequesDepositados = Utils.sumar(limpiezasVigentes.filter(l=>l.estadoPago==='Cheque depositado'), l=>l.precio);
+
+  const gananciaBruta = Utils.sumar(limpiezasVigentes, l=>l.gananciaEmpresa);
+  const gastosTotales = Utils.sumar(Store.datos.gastos, g=>g.monto);
+  const utilidadNeta  = gananciaBruta - gastosTotales;
+  const pagoNominaTotal = Utils.sumar(Store.datos.pagosNomina, p=>p.montoPagado);
+
+  const propinas = Store.todasLasPropinas();
+  const propinasPendientes = Utils.sumar(propinas.filter(p=>p.estado==='Prometida'), p=>p.monto);
+  const propinasPagadas    = Utils.sumar(propinas.filter(p=>p.estado==='Pagada a la empleada'), p=>p.monto);
+  const propinasRecibidas  = Utils.sumar(propinas.filter(p=>p.estado!=='Prometida'), p=>p.monto);
+
+  const limpiezasRealizadas = Store.datos.limpiezas.filter(l=>l.estado==='Completada').length;
+  const numeroClientes = Store.datos.clientes.length;
+  const promedioLimpieza = limpiezasVigentes.length ? Utils.sumar(limpiezasVigentes,l=>l.precio)/limpiezasVigentes.length : 0;
+  const promedioEmpleada = Store.empleadasActivas().length ? Utils.sumar(limpiezasVigentes,l=>l.comisionTotal)/Store.empleadasActivas().length : 0;
+
+  // ---- Destacados: mejores empleadas y clientes ----
+  const produccionPorEmpleada = Store.datos.empleadas.map(e=>{
+    const casas = limpiezasVigentes.filter(l=>(l.reparto||[]).some(f=>f.empleadaId===e.id));
+    const ingresos = Utils.sumar(casas, l=>(l.reparto.find(f=>f.empleadaId===e.id)?.monto)||0) + Utils.sumar(casas.filter(l=>l.propina), l=>(l.propina.distribucion.find(d=>d.empleadaId===e.id)?.monto)||0);
+    return { nombre:e.nombre, casas:casas.length, ingresos };
+  });
+  const mayorProduccion = produccionPorEmpleada.slice().sort((a,b)=>b.casas-a.casas)[0];
+  const mayoresIngresos = produccionPorEmpleada.slice().sort((a,b)=>b.ingresos-a.ingresos)[0];
+
+  const facturacionPorCliente = {}, propinaPorCliente = {};
+  limpiezasVigentes.forEach(l=>{ facturacionPorCliente[l.clienteId] = (facturacionPorCliente[l.clienteId]||0)+l.precio; if(l.propina) propinaPorCliente[l.clienteId]=(propinaPorCliente[l.clienteId]||0)+l.propina.monto; });
+  const clienteRentableId = Object.keys(facturacionPorCliente).sort((a,b)=>facturacionPorCliente[b]-facturacionPorCliente[a])[0];
+  const clientePropinaId = Object.keys(propinaPorCliente).sort((a,b)=>propinaPorCliente[b]-propinaPorCliente[a])[0];
+
+  const kpis = [
+    {etiqueta:'Facturación semanal', valor:Utils.formatoMoneda(facturacionSemanal)},
+    {etiqueta:'Facturación mensual', valor:Utils.formatoMoneda(facturacionMensual)},
+    {etiqueta:'Facturación anual', valor:Utils.formatoMoneda(facturacionAnual)},
+    {etiqueta:'Dinero recibido', valor:Utils.formatoMoneda(dineroRecibido), clase:'exito'},
+    {etiqueta:'Dinero pendiente', valor:Utils.formatoMoneda(dineroPendiente), clase:'peligro'},
+    {etiqueta:'Cheques pendientes', valor:Utils.formatoMoneda(chequesPendientes), clase:'dorado'},
+    {etiqueta:'Cheques depositados', valor:Utils.formatoMoneda(chequesDepositados)},
+    {etiqueta:'Pago total de nómina', valor:Utils.formatoMoneda(pagoNominaTotal), clase:'dorado'},
+    {etiqueta:'Propinas pendientes', valor:Utils.formatoMoneda(propinasPendientes), clase:'peligro'},
+    {etiqueta:'Propinas recibidas', valor:Utils.formatoMoneda(propinasRecibidas), clase:'info'},
+    {etiqueta:'Propinas pagadas a empleadas', valor:Utils.formatoMoneda(propinasPagadas), clase:'exito'},
+    {etiqueta:'Utilidad bruta', valor:Utils.formatoMoneda(gananciaBruta)},
+    {etiqueta:'Gastos', valor:Utils.formatoMoneda(gastosTotales), clase:'peligro'},
+    {etiqueta:'Utilidad neta', valor:Utils.formatoMoneda(utilidadNeta), clase: utilidadNeta>=0?'exito':'peligro'},
+    {etiqueta:'Limpiezas realizadas', valor:limpiezasRealizadas},
+    {etiqueta:'Número de clientes', valor:numeroClientes},
+    {etiqueta:'Promedio por limpieza', valor:Utils.formatoMoneda(promedioLimpieza)},
+    {etiqueta:'Promedio por empleada', valor:Utils.formatoMoneda(promedioEmpleada)},
+  ];
+  const destacados = [
+    {etiqueta:'Empleada con mayor producción', valor: mayorProduccion&&mayorProduccion.casas ? `${mayorProduccion.nombre} · ${mayorProduccion.casas} casas` : '—', clase:'plum'},
+    {etiqueta:'Empleada con mayores ingresos', valor: mayoresIngresos&&mayoresIngresos.ingresos ? `${mayoresIngresos.nombre} · ${Utils.formatoMoneda(mayoresIngresos.ingresos)}` : '—', clase:'plum'},
+    {etiqueta:'Cliente más rentable', valor: clienteRentableId ? `${Store.cliente(clienteRentableId)?.nombre||'—'} · ${Utils.formatoMoneda(facturacionPorCliente[clienteRentableId])}` : '—', clase:'plum'},
+    {etiqueta:'Cliente que más propinas deja', valor: clientePropinaId ? `${Store.cliente(clientePropinaId)?.nombre||'—'} · ${Utils.formatoMoneda(propinaPorCliente[clientePropinaId])}` : '—', clase:'plum'},
+  ];
+
+  const dias = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  const datosSemana = dias.map((_,i)=>{
+    const d = new Date(inicioSemana); d.setDate(d.getDate()+i);
+    const diaISO = Utils.fechaISO(d);
+    const ls = limpiezasVigentes.filter(l=>l.fecha===diaISO);
+    return { limpiezas: ls.length, facturacion: Utils.sumar(ls,l=>l.precio), domingo:i===6 };
+  });
+  const maxFact = Math.max(...datosSemana.map(d=>d.facturacion), 1);
+  const hoyIdx = (hoy.getDay()+6)%7;
+  const hayDatos = Store.datos.clientes.length > 0;
+
+  contenedor.innerHTML = `
+    ${!hayDatos ? `<div class="aviso-preview">${ICONOS.info} Todavía no tienes clientes registrados. Ve a <strong>Clientes</strong> para importar tu Excel o agregar el primero.</div>` : ''}
+    <div class="ritmo-semanal">
+      ${datosSemana.map((d,i)=>`
+        <div class="ritmo-dia ${i===hoyIdx?'es-hoy':''} ${d.domingo?'es-domingo':''}">
+          <div class="ritmo-dia__etiqueta">${dias[i]}${d.domingo?' 🚫':''}</div>
+          <div class="ritmo-dia__numero">${d.limpiezas}</div>
+          <div class="ritmo-dia__barra-track"><div class="ritmo-dia__barra" style="height:${d.facturacion ? Math.max(8,(d.facturacion/maxFact)*88) : 4}px"></div></div>
+          <div class="ritmo-dia__pie"><strong class="cifra">${Utils.formatoMoneda(d.facturacion)}</strong></div>
+        </div>`).join('')}
+    </div>
+    <div class="kpi-grid">${kpis.map(k=>`<div class="kpi ${k.clase?'kpi--'+k.clase:''}"><div class="kpi__etiqueta">${k.etiqueta}</div><div class="kpi__valor cifra">${k.valor}</div></div>`).join('')}</div>
+    <div class="kpi-grid">${destacados.map(k=>`<div class="kpi kpi--${k.clase}"><div class="kpi__etiqueta">${ICONOS.trofeo.replace('<svg','<svg style="width:14px;height:14px;display:inline;vertical-align:-2px;margin-right:4px"')} ${k.etiqueta}</div><div class="kpi__valor kpi__valor--sm">${k.valor}</div></div>`).join('')}</div>
+    <div class="dashboard-fila">
+      <div class="tarjeta"><div class="tarjeta__cabecera"><span class="tarjeta__titulo">Facturación — últimos 6 meses</span></div><div class="grafico-caja"><canvas id="grafico-dashboard"></canvas></div></div>
+      <div class="tarjeta"><div class="tarjeta__cabecera"><span class="tarjeta__titulo">Cheques pendientes</span></div>
+        <div class="lista-cheques">${chequesPendientesArr.length ? chequesPendientesArr.map(l=>`<div class="cheque-item"><div><div class="cheque-item__cliente">${Utils.escapeHtml(Store.cliente(l.clienteId)?.nombre||'—')}</div><span class="badge badge--pendiente">Pendiente</span></div><div class="cheque-item__monto cifra">${Utils.formatoMoneda(l.precio)}</div></div>`).join('') : '<p class="hint">No hay cheques pendientes.</p>'}</div>
+      </div>
+    </div>
+    <div class="dashboard-fila" style="margin-top:var(--space-4)">
+      <div class="tarjeta"><div class="tarjeta__cabecera"><span class="tarjeta__titulo">Top 5 empleadas por producción</span></div><div class="grafico-caja"><canvas id="grafico-empleadas"></canvas></div></div>
+      <div class="tarjeta"><div class="tarjeta__cabecera"><span class="tarjeta__titulo">Ganancia bruta vs. gastos (6 meses)</span></div><div class="grafico-caja"><canvas id="grafico-utilidad"></canvas></div></div>
+    </div>
+  `;
+
+  const meses = []; for(let i=5;i>=0;i--){ const d=new Date(hoy.getFullYear(),hoy.getMonth()-i,1); meses.push(Utils.fechaISO(d).slice(0,7)); }
+  const factPorMes = meses.map(m=> Utils.sumar(Store.datos.limpiezas.filter(l=>Utils.claveMes(l.fecha)===m && Store.limpiezaVigente(l)), l=>l.precio));
+  dibujarGrafico('grafico-dashboard', { type:'line', data:{ labels: meses.map(Utils.nombreMes), datasets:[{ label:'Facturación', data:factPorMes, borderColor:'#1F6F5C', backgroundColor:'rgba(31,111,92,.12)', fill:true, tension:.35 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} } });
+
+  const top5 = produccionPorEmpleada.slice().sort((a,b)=>b.casas-a.casas).slice(0,5);
+  dibujarGrafico('grafico-empleadas', { type:'bar', data:{ labels: top5.map(e=>e.nombre), datasets:[{label:'Casas', data:top5.map(e=>e.casas), backgroundColor:'#6B4B8A'}] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, indexAxis:'y' } });
+
+  const brutaPorMes = meses.map(m=> Utils.sumar(Store.datos.limpiezas.filter(l=>Utils.claveMes(l.fecha)===m && Store.limpiezaVigente(l)), l=>l.gananciaEmpresa));
+  const gastosPorMes = meses.map(m=> Utils.sumar(Store.datos.gastos.filter(g=>Utils.claveMes(g.fecha)===m), g=>g.monto));
+  dibujarGrafico('grafico-utilidad', { type:'bar', data:{ labels: meses.map(Utils.nombreMes), datasets:[{label:'Ganancia bruta', data:brutaPorMes, backgroundColor:'#1F6F5C'},{label:'Gastos', data:gastosPorMes, backgroundColor:'#9C3B34'}] }, options:{ responsive:true, maintainAspectRatio:false } });
+}
+</script>
+<script>
+/* ==========================================================================
+   ARRANQUE
+   ========================================================================== */
+async function iniciar(){
+  document.getElementById('topbar-fecha').textContent = Utils.formatoFechaLarga(new Date());
+  try { await Store.init(); }
+  catch(err){ console.error('No se pudo abrir la base de datos local:', err); mostrarToast('No se pudo acceder al almacenamiento local del navegador', 'error'); }
+  router();
+  window.addEventListener('hashchange', router);
+}
+iniciar();
+</script>
+</body>
+</html>
